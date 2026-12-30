@@ -1,0 +1,39 @@
+# Puxe o Monstro do Buraco: regras da primeira versão
+
+Os números ficam em `src/shared/Config.luau` e `src/shared/Monsters.luau`. Este documento explica as regras.
+
+## O jogo
+
+Um buraco no centro do mapa, 6 cordas em volta e 8 cercados (um por jogador, 8 por servidor).
+
+1. O jogador pega uma corda (`ProximityPrompt`). O servidor sorteia o monstro e não revela qual é.
+2. Tocar em PUXAR soma a força do jogador. O monstro puxa de volta conforme o peso. Há 20 s de limite.
+3. Outros jogadores podem ajudar na mesma corda (até 4). Quem pegou a corda fica com o monstro; cada ajudante recebe metade do prêmio em moedas.
+4. O monstro vai para o cercado do dono e rende moedas por segundo. Cercado cheio: o jogo vende sozinho o de menor renda, contando o novo.
+5. Moedas compram força e vagas. Fora do jogo, os monstros rendem 25% por até 2 horas.
+
+## Colosso
+
+Chance de 0,2%, ou garantido quando a fúria do buraco chega a 60 capturas no servidor. Preso ou não, ele sai e persegue todos por 35 s. Quem é tocado volta ao início, sem perder nada. Quem escapa ganha moedas. Só existe um por vez.
+
+## Loja (Robux)
+
+- Passe: força em dobro.
+- Passe: mais 6 vagas.
+- Produto: força em dobro para o servidor todo por 5 minutos.
+
+Não se vende sorte nem moedas. O sorteio (`Rules.pick`) não recebe força nem compras, e o álbum mostra a chance real de cada monstro. Com ID 0 em `Config.Products`, o botão mostra "Em breve" no jogo publicado e dá o item de graça só no Studio.
+
+## Arquitetura
+
+- `src/shared`: configuração, regras puras, textos (pt e en), aparência e montagem dos monstros.
+- `src/server`: sessões das cordas, cercados, dados, loja, Colosso e mapa. O servidor decide tudo; o cliente só envia toques e pedidos.
+- `src/client`: telas, efeitos e tradução.
+- Dados: `DataStoreService` com trava de sessão. Sem acesso a dados no Studio, o jogo roda sem salvar e avisa.
+- Compras: um único `ProcessReceipt`, que só confirma depois de salvar o `PurchaseId`.
+- `rojo build` gera o arquivo `.rbxl` a partir de `default.project.json`.
+
+## Situação
+
+Prontos: configuração, monstros, regras, textos, aparência e montagem dos monstros. Ainda sem teste.
+Faltam: servidor, cliente, mapa, testes e o guia `docs/COMO-TESTAR.md`.
