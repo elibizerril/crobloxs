@@ -42,6 +42,18 @@ read `.claude/skills/<name>/SKILL.md` for each area the task touches, and its
 | UI, audio, maps, chat | `roblox-ui`, `roblox-audio`, `roblox-world-building`, `roblox-text-chat` |
 | Performance, multi-place games | `roblox-performance`, `roblox-teleport-matchmaking` |
 | Studio, Rojo, tests, Open Cloud | `roblox-studio-mcp`, `roblox-tooling`, `roblox-testing`, `roblox-open-cloud` |
+| Engine and Studio API details, betas, capabilities, plugins | `roblox-dev-skill` |
+| Strange failures in Studio, uploads, meshes, captures | `roblox-pitfalls` |
+| Market, core loop, retention, launch | `roblox-market-research`, `roblox-design-and-launch`, `roblox-release-automation` |
+| Phone screens and HUD | `roblox-ui-layout`, `roblox-ui-mobile` |
+| Rewards, reveals, cutscenes | `roblox-fun-effects`, `roblox-cinematics` |
+| Blender meshes, icon, thumbnails, prop packs | `roblox-blender-export`, `roblox-store-art-pack` |
+| Anything from the Creator Store or Toolbox | `roblox-creator-store-security-audit` |
+
+When two skills disagree, the EL4CTEO ones listed in
+`.claude/third-party/roblox-skills/SOURCE.md` win, except on whether an API works in the
+current engine: there, prefer the dated measurement and test it in Studio. Prices, limits
+and market numbers in the skills carry dates: check them again before relying on them.
 
 If an API is not covered there, check https://create.roblox.com/docs when you can reach
 it. Otherwise mark it unverified instead of asserting it from memory.
