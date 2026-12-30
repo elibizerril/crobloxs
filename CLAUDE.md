@@ -1,18 +1,20 @@
 # Claude Code Game Studios -- Game Studio Agent Architecture
 
-Indie game development managed through 49 coordinated Claude Code subagents.
+Indie game development managed through 50 coordinated Claude Code subagents.
 Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Technology Stack
 
-- **Engine**: [CHOOSE: Web / Godot 4 / Unity / Unreal Engine 5]
-- **Language**: [CHOOSE: TypeScript / GDScript / C# / C++ / Blueprint]
+- **Engine**: Roblox Studio
+- **Language**: Luau (`--!strict`)
 - **Version Control**: Git with trunk-based development
 - **Build System**: [SPECIFY after choosing engine]
 - **Asset Pipeline**: [SPECIFY after choosing engine]
 
-> **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
-> dedicated sub-specialists. Use the set matching your engine.
+> **Roblox project**: for any Roblox or Luau work use the `roblox-specialist` agent
+> and the `roblox-*` skills, never the Godot, Unity or Unreal specialists. The
+> template has no Roblox engine: leave `engine.name` unset, do not run
+> `/setup-engine`, and remember that `/prototype` builds a browser game.
 
 ## Project Structure
 

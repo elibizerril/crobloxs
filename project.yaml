@@ -25,3 +25,14 @@ framework:
 # here. `/project-settings --local <key>=<value>` writes there; `/project-settings <key>=<value>`
 # edits this file. See `.claude/docs/config-resolution.md` for the full
 # precedence order.
+
+# Roblox. `engine.name` accepts only Godot, Unity, Unreal or Web, so it stays
+# unset; these keys send code, review and UI work to the Roblox specialist.
+engine:
+  code_root: src
+  test_root: tests
+
+specialists:
+  code: roblox-specialist
+  ui: roblox-specialist
+  additional: [roblox-specialist]

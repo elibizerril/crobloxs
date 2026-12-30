@@ -173,3 +173,10 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# === Roblox ===
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+/Packages/
+/ServerPackages/
