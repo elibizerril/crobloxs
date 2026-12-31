@@ -2,12 +2,12 @@
 -- Todos os números que mudam o jogo ficam aqui. Mexa aqui, não nos scripts.
 
 return table.freeze({
-	-- LOJA: troque os zeros pelos IDs criados no Creator Hub (veja docs/COMO-TESTAR.md).
-	-- Enquanto o ID for 0, o botão só funciona no Studio, de graça, para teste.
+	-- LOJA: IDs criados na Central do Criador (veja docs/COMO-TESTAR.md).
+	-- Com ID 0, o botão vira "Testar grátis" no Studio e "Em breve" no jogo publicado.
 	Products = table.freeze({
-		DoubleStrengthPass = 0, -- passe: força em dobro para sempre
-		BigPenPass = 0, -- passe: +6 vagas no cercado para sempre
-		ServerBoostProduct = 0, -- produto: força em dobro para o servidor todo por 5 min
+		DoubleStrengthPass = 2135883699, -- passe: força em dobro para sempre
+		BigPenPass = 2136087308, -- passe: +6 vagas no cercado para sempre
+		ServerBoostProduct = 3757508181, -- produto: força em dobro para o servidor todo por 5 min
 	}),
 
 	DataStoreName = "Jogadores_v1",

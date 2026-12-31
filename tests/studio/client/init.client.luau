@@ -302,10 +302,13 @@ local function solo()
 		return state.strength == 2
 	end))
 	check("força cobrou o preço", math.abs(coins - price - state.coins) < 20, coins - state.coins)
-	local capacity = state.capacity
+	-- Quem criou os passes já é dono deles no Roblox: as 6 vagas podem vir desde o começo
+	local capacity = Rules.capacity(0, false)
+	local penSlots = if player:GetAttribute("PasseCercado") then 6 else 0
+	check("vagas do começo", state.capacity == capacity + penSlots, state.capacity)
 	action:FireServer("slot")
 	check("comprou vaga", waitFor(2, function()
-		return state.capacity == capacity + 1
+		return state.capacity == capacity + 1 + penSlots
 	end))
 	for _ = 1, 16 do
 		action:FireServer("strength")

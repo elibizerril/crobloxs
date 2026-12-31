@@ -23,7 +23,7 @@ O aviso "Modo de teste: o progresso não será salvo" é normal enquanto o jogo 
 | Abra **Cercado** e venda um monstro | Ele some do cercado e as moedas entram |
 | Abra **Força** e compre um nível | O preço sai das moedas e o puxão fica mais forte |
 | Abra **Álbum** | Os que você pegou aparecem coloridos, com a chance de cada um |
-| Abra **Loja** e clique em **Testar grátis** | O item é dado sem gastar Robux (só funciona no Studio) |
+| Abra **Loja** e clique num preço | Aparece a janela de compra do Roblox. No Studio é um teste e não gasta Robux: confira o aviso antes de confirmar |
 
 ## Atalhos de teste
 
@@ -72,7 +72,7 @@ Passos:
 
 1. Publique como **privado** e, nas configurações do jogo, deixe **8 jogadores por servidor**. São 8 cercados.
 2. Ligue **Enable Studio Access to API Services** em Experience Settings > Security para testar o salvamento.
-3. Crie no Creator Hub os dois passes e o produto. Copie os IDs para `Products`, em `src/shared/Config.luau`. Enquanto o ID for 0, o jogo publicado mostra "Em breve".
+3. Os dois passes e o produto já existem, e os IDs estão em `Products`, em `src/shared/Config.luau`. Com ID 0, o jogo publicado mostra "Em breve".
 4. Gere o arquivo de novo (abaixo).
 
 ## Mudar e gerar de novo

@@ -97,9 +97,9 @@ function Shop.buySlot(player: Player)
 	end
 end
 
---- Dá o item de graça, só no Studio e só enquanto o ID for 0.
+--- Dá o item de graça, só no Studio: é o que o robô de teste usa. No jogo publicado não faz nada.
 function Shop.test(player: Player, product: unknown)
-	if not RunService:IsStudio() or type(product) ~= "string" or (Config.Products :: any)[product] ~= 0 then
+	if not RunService:IsStudio() or type(product) ~= "string" or (Config.Products :: any)[product] == nil then
 		return
 	end
 	if product == "DoubleStrengthPass" then

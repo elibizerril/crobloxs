@@ -279,7 +279,7 @@ local function drawShop()
 
 		local id = (Config.Products :: any)[item.key]
 		local owned = item.owned ~= nil and player:GetAttribute(item.owned) == true
-		local text, color = prices[item.key] or "R$ ...", Ui.Colors.Green
+		local text, color = prices[item.key] or "... Robux", Ui.Colors.Green
 		if owned then
 			text, color = Ui.text("shop.owned"), Ui.Colors.Gray
 		elseif id == 0 and RunService:IsStudio() then
@@ -463,7 +463,7 @@ local function loadPrices()
 				)
 			end)
 			if ok and product.PriceInRobux then
-				prices[item.key] = `R$ {product.PriceInRobux}`
+				prices[item.key] = `{product.PriceInRobux} Robux`
 				Panels.refresh()
 			end
 		end
