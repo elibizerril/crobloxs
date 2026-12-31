@@ -105,6 +105,8 @@ end
 local function buildGround()
 	local terrain = workspace.Terrain
 	terrain:Clear()
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(104, 196, 84))
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(196, 148, 98))
 	terrain:FillBlock(
 		CFrame.new(0, -GROUND_DEPTH / 2, 0),
 		Vector3.new(GROUND_SIZE, GROUND_DEPTH, GROUND_SIZE),

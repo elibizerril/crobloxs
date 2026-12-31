@@ -58,9 +58,7 @@ local MENU = {
 function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 	local top = Ui.new("Frame", {
 		Name = "Moedas",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.fromOffset(190, 40),
+		Size = UDim2.fromOffset(176, 40),
 		BackgroundColor3 = Ui.Colors.Card,
 		Parent = gui,
 	}, { Ui.corner(20), Ui.stroke(Ui.Colors.Yellow, 2) })
@@ -93,10 +91,8 @@ function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 
 	boostLabel = Ui.label({
 		Name = "Bonus",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 8),
-		Size = UDim2.fromOffset(180, 30),
-		TextXAlignment = Enum.TextXAlignment.Right,
+		Size = UDim2.fromOffset(176, 30),
+		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(226, 190, 255),
 		Visible = false,
 		Parent = gui,
@@ -105,7 +101,7 @@ function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 	toastList = Ui.new("Frame", {
 		Name = "Avisos",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 50),
+		Position = UDim2.new(0.5, 0, 0, 8),
 		Size = UDim2.new(0.5, 0, 0, 110),
 		BackgroundTransparency = 1,
 		Parent = gui,
@@ -144,13 +140,26 @@ function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 	end
 
 	-- No celular o menu fica no alto, longe do controle de andar; no PC, no meio, longe do chat.
+	-- As moedas ficam junto dele, para não tapar o título que flutua sobre o buraco, e o bônus fica
+	-- com elas porque o canto direito é da lista de jogadores.
 	local function place()
 		if gui.AbsoluteSize.Y < SMALL_HEIGHT then
 			menu.AnchorPoint = Vector2.zero
 			menu.Position = UDim2.fromOffset(8, 6)
+			top.Position = UDim2.fromOffset(138, 6)
+			boostLabel.Position = UDim2.fromOffset(142, 50)
+			-- Entre as moedas e a borda direita
+			toastList.AnchorPoint = Vector2.new(1, 0)
+			toastList.Position = UDim2.new(1, -8, 0, 8)
+			toastList.Size = UDim2.new(1, -334, 0, 110)
 		else
 			menu.AnchorPoint = Vector2.new(0, 0.5)
 			menu.Position = UDim2.new(0, 14, 0.5, 0)
+			top.Position = UDim2.new(0, 14, 0.5, 72)
+			boostLabel.Position = UDim2.new(0, 18, 0.5, 116)
+			toastList.AnchorPoint = Vector2.new(0.5, 0)
+			toastList.Position = UDim2.new(0.5, 0, 0, 8)
+			toastList.Size = UDim2.new(0.5, 0, 0, 110)
 		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)

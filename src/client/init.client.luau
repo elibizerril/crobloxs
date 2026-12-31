@@ -37,12 +37,17 @@ end
 
 local state: any = nil
 
+-- Lê o atributo direto: a tela de puxar pode receber o mesmo aviso só depois daqui.
+local function isPulling(): boolean
+	return player:GetAttribute("Corda") ~= nil
+end
+
 local function refreshHint()
 	if not state then
 		return
 	end
 	local hint = ""
-	if not PullScreen.isActive() then
+	if not isPulling() then
 		local price = Rules.strengthCost(state.strength)
 		if next(state.album) == nil then
 			hint = Ui.text("hint.go")
@@ -60,7 +65,7 @@ remote("State").OnClientEvent:Connect(function(newState)
 	state = newState
 	Hud.update(newState)
 	Panels.update(newState)
-	if first or not PullScreen.isActive() then
+	if first or not isPulling() then
 		refreshHint()
 	end
 end)

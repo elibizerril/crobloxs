@@ -56,7 +56,7 @@ local function compileAll(path: string): number
 	end
 	return count
 end
-print(`{compileAll("src")} arquivos conferidos`)
+print(`{compileAll("src") + compileAll("tests")} arquivos conferidos`)
 
 local run = load("tests/spec/RulesSpec.luau")
 local passed, failures = run({

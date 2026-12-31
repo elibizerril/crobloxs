@@ -46,7 +46,7 @@ local function chase()
 	model.Name = "Colosso"
 	local position = Vector3.zero
 	model:SetAttribute("Alvo", position) -- o cliente move o modelo com suavidade até aqui
-	model:PivotTo(CFrame.new(0, -45, 0))
+	model:PivotTo(CFrame.new(0, -45, 0) * CFrame.Angles(0, math.pi, 0)) -- sai de frente para o ponto de início
 	model.Parent = workspace
 
 	-- Só concorre ao prêmio quem estava aqui no começo e não caiu.

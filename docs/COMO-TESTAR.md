@@ -34,6 +34,19 @@ Esses atalhos não existem no jogo publicado.
 - **Dois jogadores:** na aba **Test**, escolha 2 jogadores em Clients and Servers e clique em Start. Faça um pegar a corda e o outro ajudar.
 - **Celular:** na aba **Test**, clique em **Device** e escolha um telefone.
 
+## O robô que joga sozinho
+
+Há uma versão de teste com um robô que joga a partida inteira e escreve o resultado na Saída. Ela não entra no jogo de verdade. Gere e abra `build/Teste.rbxl`:
+
+```powershell
+.\.tools\rojo\rojo.exe build test.project.json -o build/Teste.rbxl
+```
+
+- **F5:** joga em cerca de 2 minutos. No fim deve aparecer `ROBO FIM: 0 falhas` (filtre a Saída por `ROBO`).
+- **Servidor e clientes, com 2 pessoas:** os dois robôs puxam a mesma corda.
+
+O boneco azul é só do teste, feito sem arquivos da Roblox. As fotos ficam em `production/qa/evidence`.
+
 ## Antes de publicar
 
 1. Publique como **privado** e, nas configurações do jogo, deixe **8 jogadores por servidor**. São 8 cercados.
