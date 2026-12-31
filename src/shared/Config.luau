@@ -96,7 +96,7 @@ return table.freeze({
 	MaxPlayers = 8,
 	RopeCount = 6,
 	HoleRadius = 14,
-	RopeRadius = 21,
+	RopeRadius = 22.2, -- onde fica quem puxa: longe da trave, para a corda vir esticada até as mãos
 	PenRadius = 78,
 	PenSize = 30,
 	SpawnPosition = Vector3.new(0, 4, 44),

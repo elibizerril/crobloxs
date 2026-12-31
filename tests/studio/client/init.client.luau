@@ -15,6 +15,11 @@ local tap = remotes:WaitForChild("Tap") :: RemoteEvent
 local action = remotes:WaitForChild("Action") :: RemoteEvent
 local panels: any = (require :: any)(player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("Panels"))
 
+local pose: any = (require :: any)(player.PlayerScripts.Client:WaitForChild("Pose"))
+
+-- Distância máxima entre o meio da mão e o alvo. Medido: 0,43 com a pose boa e 0,75 com a corda solta no ar.
+local HAND_REACH = 0.55
+
 local state: any = nil
 local notices: { [string]: number } = {}
 local hits: { [string]: number } = {}
@@ -107,6 +112,30 @@ local function tapUntilDone(): boolean
 	end)
 end
 
+-- A maior distância entre uma mão e o ponto da corda que ela segura; nil no boneco, que não tem mãos.
+local function handGap(character: Model): number?
+	local worst: number? = nil
+	for _, control in character:GetDescendants() do
+		if control:IsA("IKControl") and control.EndEffector and control.Target then
+			local hand = (control.EndEffector :: any).Position
+			local gap = (hand - (control.Target :: Attachment).WorldPosition).Magnitude
+			worst = math.max(worst or 0, gap)
+		end
+	end
+	return worst
+end
+
+-- Quantas peças da pose sobraram no personagem.
+local function poseLeft(character: Model): number
+	local left = 0
+	for _, item in character:GetDescendants() do
+		if item:IsA("IKControl") or item.Name == "MaoNaCorda" or item.Name == "CordaNaMao" then
+			left += 1
+		end
+	end
+	return left
+end
+
 local function countShown(): number
 	local folder = workspace:FindFirstChild("Monstros")
 	return if folder then #folder:GetChildren() else 0
@@ -180,6 +209,17 @@ local function solo()
 	print(`ROBO nota: avatar {humanoid.RigType.Name}, pernas {string.format("%.2f", legs)}, enterrado {string.format("%.2f", sunk)}`)
 	check("vulto apareceu", workspace:FindFirstChild("Vulto") ~= nil)
 	check("vulto não revela o nome", workspace:FindFirstChild("Vulto") ~= nil and Monsters.ById[(workspace:FindFirstChild("Vulto") :: Instance).Name] == nil)
+	check("pose: entrou ao pegar a corda", waitFor(1, function()
+		return pose.active(player)
+	end))
+	if humanoid.RigType == Enum.HumanoidRigType.R15 then
+		task.wait(0.4) -- tempo de os braços chegarem
+		local gap = handGap(player.Character :: Model)
+		check("pose: mãos na corda", gap ~= nil and gap < HAND_REACH, gap)
+		print(`ROBO nota: mãos a {if gap then string.format("%.2f", gap) else "?"} da corda`)
+	else
+		print("ROBO nota: boneco sem mãos, a distância até a corda não foi conferida")
+	end
 	print("ROBO foto: puxando")
 	for _ = 1, 3 do
 		tap:FireServer()
@@ -192,6 +232,14 @@ local function solo()
 	check("soltou a corda", waitFor(2, function()
 		return player:GetAttribute("Corda") == nil and not root.Anchored
 	end))
+	check("pose: some ao soltar", waitFor(1, function()
+		return not pose.active(player) and poseLeft(player.Character :: Model) == 0
+	end), poseLeft(player.Character :: Model))
+	task.wait(0.5)
+	local lower = (player.Character :: Model):FindFirstChild("LowerTorso") :: BasePart?
+	if lower then
+		check("pose: corpo volta a ficar reto", lower.CFrame.UpVector.Y > 0.95, lower.CFrame.UpVector.Y)
+	end
 	check("soltar não paga", state.coins == 0, state.coins)
 	task.wait(1.6)
 

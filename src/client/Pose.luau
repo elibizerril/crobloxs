@@ -7,11 +7,12 @@ local RunService = game:GetService("RunService")
 
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 
-local HANDS = Vector3.new(0, 0.2, -1.9) -- entre as mãos, a partir do centro do corpo
+-- Entre as mãos, a partir do centro do corpo. Mais longe que isto os braços não alcançam.
+local HANDS = Vector3.new(0, -0.1, -1.15)
 local HAND_GAP = 0.22
-local HEAVE = 0.8 -- quanto as mãos vêm para trás em um puxão
+local HEAVE = 0.3 -- quanto as mãos vêm para trás em um puxão
 -- Inclinação do corpo, em graus; positivo é para trás.
-local LEAN: { [string]: number } = { calm = 12, warn = 7, fight = -9, strike = 16 }
+local LEAN: { [string]: number } = { calm = 12, warn = 7, fight = -15, strike = 16 }
 local LEAN_HEAVE = 9
 
 type Pose = {
@@ -19,6 +20,7 @@ type Pose = {
 	rope: BasePart,
 	made: { Instance },
 	hands: { Attachment },
+	grips: { BasePart }, -- as mãos de verdade; vazio no boneco sem mãos
 	joint: any, -- Motor6D ou AnimationConstraint, conforme o avatar
 	heave: number,
 	lean: number,
@@ -60,6 +62,7 @@ local function start(player: Player, index: number, ropes: Instance)
 	end
 	local made: { Instance } = {}
 	local hands: { Attachment } = {}
+	local grips: { BasePart } = {}
 
 	-- 1 e 2: as mãos. 3: onde a corda chega.
 	for place = 1, 3 do
@@ -82,10 +85,17 @@ local function start(player: Player, index: number, ropes: Instance)
 			control.SmoothTime = 0.05
 			control.Parent = humanoid
 			table.insert(made, control)
+			table.insert(grips, hand :: any)
 		end
 	end
 
-	local knot = rope:FindFirstChildOfClass("Attachment")
+	-- A corda tem três pontos (nó, beira e fundo) e a ordem deles muda no cliente: o nó é o do centro da peça.
+	local knot: Attachment? = nil
+	for _, child in rope:GetChildren() do
+		if child:IsA("Attachment") and (not knot or child.Position.Magnitude < knot.Position.Magnitude) then
+			knot = child
+		end
+	end
 	if knot then
 		local beam = Instance.new("Beam")
 		beam.Name = "CordaNaMao"
@@ -105,6 +115,7 @@ local function start(player: Player, index: number, ropes: Instance)
 		rope = rope,
 		made = made,
 		hands = hands,
+		grips = grips,
 		joint = rootJoint(character),
 		heave = 0,
 		lean = 0,
@@ -159,7 +170,12 @@ local function animate(ropes: Instance, dt: number)
 		local reach = HANDS + Vector3.new(0, 0, pose.heave * HEAVE + jerk - (if phase == "fight" then 0.25 else 0))
 		pose.hands[1].Position = reach - Vector3.new(HAND_GAP, 0, 0)
 		pose.hands[2].Position = reach + Vector3.new(HAND_GAP, 0, 0)
-		pose.hands[3].Position = reach
+		-- A corda acaba onde as mãos estão, não onde deveriam estar: assim nunca fica solta no ar.
+		if #pose.grips == 2 then
+			pose.hands[3].WorldPosition = (pose.grips[1].Position + pose.grips[2].Position) / 2
+		else
+			pose.hands[3].Position = reach
+		end
 
 		local goal = (LEAN[phase] or LEAN.calm) + pose.heave * LEAN_HEAVE
 		pose.lean += (goal - pose.lean) * math.min(1, dt * 12)
