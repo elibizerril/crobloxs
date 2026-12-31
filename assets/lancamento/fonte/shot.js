@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+for(const v of process.argv.slice(2)){const ic=v.startsWith('icon');const p=await b.newPage({viewport:ic?{width:1024,height:1024}:{width:1920,height:1080}});p.on('pageerror',e=>console.log(v,e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
+await p.goto('http://127.0.0.1:8123/page.html?v='+v+'&f='+(ic?36:40));await p.waitForFunction("document.title=='ok'",null,{timeout:90000});await p.waitForTimeout(400);await p.screenshot({path:'/tmp/art/'+v+'.png'});}await b.close()})()
