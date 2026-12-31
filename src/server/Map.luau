@@ -92,14 +92,24 @@ function Map.risePoint(rope: number): CFrame
 	return CFrame.lookAt(dir * (Config.HoleRadius - 5), dir * Config.RopeRadius)
 end
 
---- Lugar de quem puxa; `slot` vai de 1 a MaxPullersPerRope.
+-- O terreno pronto fica mais alto que o pedido em FillBlock, então a altura é medida.
+local groundOnly = RaycastParams.new()
+groundOnly.FilterType = Enum.RaycastFilterType.Include
+groundOnly.FilterDescendantsInstances = { workspace.Terrain }
+local function groundHeight(at: Vector3): number
+	local result = workspace:Raycast(Vector3.new(at.X, 12, at.Z), Vector3.new(0, -14, 0), groundOnly)
+	return if result then result.Position.Y else 0
+end
+
+--- Lugar de quem puxa; `slot` vai de 1 a MaxPullersPerRope e `height` conta a partir do chão.
 function Map.pullerCFrame(rope: number, slot: number, height: number): CFrame
 	local angle = ropeAngle(rope)
 	local dir = direction(angle)
 	local side = Vector3.new(dir.Z, 0, -dir.X)
 	local step = math.floor(slot / 2) * 3.5 * (if slot % 2 == 0 then 1 else -1)
-	local position = dir * Config.RopeRadius + side * step + Vector3.yAxis * height
-	return CFrame.lookAt(position, Vector3.yAxis * height)
+	local place = dir * Config.RopeRadius + side * step
+	local up = Vector3.yAxis * (groundHeight(place) + height)
+	return CFrame.lookAt(place + up, up)
 end
 
 local function buildGround()

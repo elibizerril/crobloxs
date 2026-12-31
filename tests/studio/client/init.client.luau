@@ -49,6 +49,29 @@ local function waitFor(seconds: number, condition: () -> any): boolean
 	return false
 end
 
+-- Altura do chão embaixo de um ponto.
+local terrainOnly = RaycastParams.new()
+terrainOnly.FilterType = Enum.RaycastFilterType.Include
+terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+local function floorAt(point: Vector3): number
+	local floor = workspace:Raycast(point + Vector3.yAxis * 12, -Vector3.yAxis * 20, terrainOnly)
+	return if floor then floor.Position.Y else -math.huge
+end
+
+-- Toca cada som do jogo e confere se o arquivo da Roblox carregou.
+local function checkSounds()
+	local ui: any = (require :: any)(player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("Ui"))
+	for _, name in { "click", "tap", "coin", "win", "lose", "warn", "strike", "giant" } do
+		ui.sound(name)
+		local sound = game:GetService("SoundService"):WaitForChild(name) :: Sound
+		local loaded = waitFor(8, function()
+			return sound.IsLoaded and sound.TimeLength > 0
+		end)
+		check(`som {name} carregou`, loaded, sound.SoundId)
+		print(`ROBO nota: {name} = {sound.SoundId}, {string.format("%.2f", sound.TimeLength)} s`)
+	end
+end
+
 local function ropePart(index: number): Instance
 	return workspace:WaitForChild("Mapa"):WaitForChild("Cordas"):WaitForChild(`Corda{index}`)
 end
@@ -137,6 +160,8 @@ local function solo()
 	task.wait(0.6)
 	check("pedidos inválidos não dão nada", state.coins == 0 and state.strength == 1 and #state.monsters == 0, state.coins)
 
+	checkSounds()
+
 	-- Longe da corda
 	robot:InvokeServer("goto", Vector3.new(0, 4, 60))
 	task.wait(0.5)
@@ -148,6 +173,11 @@ local function solo()
 	check("pegou a corda", grab(1))
 	local root = (player.Character :: Model).PrimaryPart :: BasePart
 	check("ficou parado", root.Anchored)
+	local humanoid = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	local legs = if humanoid.RigType == Enum.HumanoidRigType.R15 then humanoid.HipHeight else 2
+	local sunk = floorAt(root.Position) - (root.Position.Y - root.Size.Y / 2 - legs)
+	check("pés no chão ao puxar", math.abs(sunk) < 0.3, sunk)
+	print(`ROBO nota: avatar {humanoid.RigType.Name}, pernas {string.format("%.2f", legs)}, enterrado {string.format("%.2f", sunk)}`)
 	check("vulto apareceu", workspace:FindFirstChild("Vulto") ~= nil)
 	check("vulto não revela o nome", workspace:FindFirstChild("Vulto") ~= nil and Monsters.ById[(workspace:FindFirstChild("Vulto") :: Instance).Name] == nil)
 	print("ROBO foto: puxando")
@@ -191,11 +221,8 @@ local function solo()
 	local distance = ((pet:GetPivot().Position - (player.Character :: Model):GetPivot().Position) * Vector3.new(1, 0, 1)).Magnitude
 	check("mascote está perto do dono", distance < 8, distance)
 	local feet = pet:GetPivot().Position
-	local terrainOnly = RaycastParams.new()
-	terrainOnly.FilterType = Enum.RaycastFilterType.Include
-	terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
-	local floor = workspace:Raycast(feet + Vector3.yAxis * 12, -Vector3.yAxis * 20, terrainOnly)
-	check("mascote não afunda no chão", floor and feet.Y > floor.Position.Y - 0.1, floor and floor.Position.Y - feet.Y)
+	local below = floorAt(feet) - feet.Y
+	check("mascote não afunda no chão", below > -math.huge and below < 0.1, below)
 
 	-- Presente do dia, só uma vez
 	local gifts = state.coins
