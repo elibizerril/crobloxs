@@ -15,6 +15,9 @@ local Ui = require(script.Parent.Ui)
 local BOB_DISTANCE = 70 -- mais longe que isto, o monstro fica parado e não gasta o celular
 local REVEAL_SECONDS = 2.2
 local PET_SIDE, PET_BEHIND = 3.5, 3.5
+local groundOnly = RaycastParams.new()
+groundOnly.FilterType = Enum.RaycastFilterType.Include
+groundOnly.FilterDescendantsInstances = { workspace.Terrain }
 local PET_SNAP = 45 -- longe demais (voltou ao início): aparece ao lado em vez de atravessar o mapa
 
 local player = Players.LocalPlayer
@@ -175,6 +178,12 @@ function World.shake(amount: number)
 	end
 end
 
+-- Altura do chão neste ponto. O terreno fica um pouco acima do zero; sobre o buraco, vale a borda.
+local function groundHeight(at: Vector3): number
+	local result = workspace:Raycast(Vector3.new(at.X, 12, at.Z), Vector3.new(0, -14, 0), groundOnly)
+	return if result then result.Position.Y else 0
+end
+
 -- Cada mascote anda atrás do dono, um pouco para o lado, pulando enquanto se move.
 local function movePets(dt: number, now: number)
 	local folder = workspace:FindFirstChild("Mascotes")
@@ -212,7 +221,7 @@ local function movePets(dt: number, now: number)
 		end
 		local hop = math.abs(math.sin(now * 9)) * moving + math.abs(math.sin(now * 2.5)) * 0.15
 		root.CFrame = CFrame.lookAt(position, position + face)
-			* CFrame.new(0, hop, 0)
+			* CFrame.new(0, groundHeight(position) + hop, 0)
 			* CFrame.Angles(0, 0, math.sin(now * 9) * 0.08 * moving)
 	end
 end

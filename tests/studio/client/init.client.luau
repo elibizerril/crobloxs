@@ -190,6 +190,12 @@ local function solo()
 	local pet = (workspace:FindFirstChild("Mascotes") :: Instance):GetChildren()[1] :: Model
 	local distance = ((pet:GetPivot().Position - (player.Character :: Model):GetPivot().Position) * Vector3.new(1, 0, 1)).Magnitude
 	check("mascote está perto do dono", distance < 8, distance)
+	local feet = pet:GetPivot().Position
+	local terrainOnly = RaycastParams.new()
+	terrainOnly.FilterType = Enum.RaycastFilterType.Include
+	terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+	local floor = workspace:Raycast(feet + Vector3.yAxis * 12, -Vector3.yAxis * 20, terrainOnly)
+	check("mascote não afunda no chão", floor and feet.Y > floor.Position.Y - 0.1, floor and floor.Position.Y - feet.Y)
 
 	-- Presente do dia, só uma vez
 	local gifts = state.coins
@@ -251,7 +257,21 @@ local function solo()
 		task.wait(1.6)
 		check(`pegou mais um ({round})`, catchOne(round + 1, "forte"))
 	end
-	check("acertou golpes", hits.perfect ~= nil, hits.perfect)
+	-- Golpe certo de propósito: espera ele cansar sem puxar antes (forte demais, sobe antes da luta)
+	task.wait(1.6)
+	if grab(6) then
+		waitFor(8, function()
+			return ropePart(6):GetAttribute("Fase") == "strike"
+		end)
+		tap:FireServer()
+		check("acertou golpes", waitFor(2, function()
+			return hits.perfect ~= nil
+		end), hits.perfect)
+		action:FireServer("release")
+		waitFor(2, function()
+			return player:GetAttribute("Corda") == nil
+		end)
+	end
 	-- Puxar enquanto ele se debate tem de escorregar
 	task.wait(1.6)
 	if grab(5) then
@@ -324,7 +344,7 @@ local function solo()
 		return workspace:FindFirstChild("Colosso") ~= nil
 	end)
 	local angle = 0
-	robot:InvokeServer("goto", Vector3.new(0, 4, 52))
+	robot:InvokeServer("goto", Vector3.new(0, 6, 52))
 	photo("colosso", Vector3.new(14, 14, 58), Vector3.new(0, 10, 0), 2.5)
 	coins = state.coins
 	local survived = false
@@ -334,14 +354,18 @@ local function solo()
 			break
 		end
 		coins = state.coins -- o último valor antes do prêmio
-		-- Sempre do lado oposto ao do Colosso
+		-- Quando ele chega perto, corre para o lado oposto (acima do chão, para não nascer enterrado)
 		local giant = workspace:FindFirstChild("Colosso")
 		local position = giant and giant:GetAttribute("Alvo") or Vector3.zero
-		angle = math.atan2(-position.X, -position.Z)
-		robot:InvokeServer("goto", Vector3.new(math.sin(angle) * 55, 4, math.cos(angle) * 55))
+		local here = (player.Character :: Model):GetPivot().Position
+		if ((here - position) * Vector3.new(1, 0, 1)).Magnitude < 30 then
+			angle = math.atan2(-position.X, -position.Z)
+			robot:InvokeServer("goto", Vector3.new(math.sin(angle) * 55, 6, math.cos(angle) * 55))
+		end
 		task.wait(0.1)
 	end
-	check("sobreviveu ao Colosso", survived)
+	local fled = (player.Character :: Model):GetPivot().Position
+	check("sobreviveu ao Colosso", survived, `pego {notices["notice.giantCaughtYou"]}x, em {fled}`)
 	task.wait(0.5)
 	-- Mais do que o cercado rende nesse meio segundo: só passa se o prêmio entrou
 	check("prêmio de quem escapou", survived and state.coins - coins >= 100 + state.income * 3, state.coins - coins)
