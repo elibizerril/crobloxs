@@ -173,3 +173,8 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# === Roblox ===
+# Rojo e Lune baixados para esta pasta; o .rbxl sai de rojo build.
+.tools/
+*.rbxl.lock

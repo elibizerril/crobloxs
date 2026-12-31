@@ -5,6 +5,16 @@ local Looks = require(script.Parent.MonsterLooks)
 
 local MonsterBuilder = {}
 
+--- Largura (o maior lado no chão) e altura do monstro na escala 1, sem contar rotações.
+function MonsterBuilder.measure(id: string): (number, number)
+	local width, height = 1, 1
+	for _, piece in Looks[id] do
+		width = math.max(width, 2 * math.abs(piece.at.X) + piece.size.X, 2 * math.abs(piece.at.Z) + piece.size.Z)
+		height = math.max(height, piece.at.Y + piece.size.Y / 2)
+	end
+	return width, height
+end
+
 --- Cria o modelo com a base (pivô) no chão. A raiz é ancorada e as peças são soldadas nela:
 --- para mover o monstro inteiro, basta mudar o CFrame da raiz.
 function MonsterBuilder.build(id: string, scale: number, silhouette: boolean?): Model

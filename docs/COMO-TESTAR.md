@@ -1,0 +1,56 @@
+# Como testar o Puxe o Monstro do Buraco
+
+## Abrir
+
+1. Abra o **Roblox Studio** e entre com a sua conta.
+2. Vá em **File > Open from File** e escolha `C:\PROJETOS\GAMES\crobloxs\build\PuxeOMonstro.rbxl`.
+3. Aperte **F5** (Play). Para parar, **Shift+F5**.
+
+O aviso "Modo de teste: o progresso não será salvo" é normal enquanto o jogo não estiver publicado.
+
+## O que conferir
+
+| Faça | Deve acontecer |
+|---|---|
+| Ande até o buraco e aperte **E** perto de uma corda | O personagem para virado para o buraco e aparece o botão PUXAR |
+| Clique rápido em PUXAR (ou use espaço) | A barra enche e um vulto sobe do buraco |
+| Encha a barra | O monstro aparece, você ganha moedas e ele vai para o seu cercado |
+| Abra **Cercado** e venda um monstro | Ele some do cercado e as moedas entram |
+| Abra **Força** e compre um nível | O preço sai das moedas e o puxão fica mais forte |
+| Abra **Álbum** | Os que você pegou aparecem coloridos, com a chance de cada um |
+| Abra **Loja** e clique em **Testar grátis** | O item é dado sem gastar Robux (só funciona no Studio) |
+
+## Atalhos de teste
+
+Com o jogo rodando, troque a visão para **Server** (botão Client/Server) e cole na **Command Bar**:
+
+- Ganhar moedas: `workspace:SetAttribute("TesteMoedas", 100000)`. Para repetir, mude o número.
+- Chamar o Colosso: `workspace:SetAttribute("TesteColosso", true)`. A próxima corda traz ele; solte a corda e corra.
+
+Esses atalhos não existem no jogo publicado.
+
+## Dois jogadores e celular
+
+- **Dois jogadores:** na aba **Test**, escolha 2 jogadores em Clients and Servers e clique em Start. Faça um pegar a corda e o outro ajudar.
+- **Celular:** na aba **Test**, clique em **Device** e escolha um telefone.
+
+## Antes de publicar
+
+1. Publique como **privado** e, nas configurações do jogo, deixe **8 jogadores por servidor**. São 8 cercados.
+2. Ligue **Enable Studio Access to API Services** em Experience Settings > Security para testar o salvamento.
+3. Crie no Creator Hub os dois passes e o produto. Copie os IDs para `Products`, em `src/shared/Config.luau`. Enquanto o ID for 0, o jogo publicado mostra "Em breve".
+4. Gere o arquivo de novo (abaixo).
+
+## Mudar e gerar de novo
+
+Os números do jogo ficam em `src/shared/Config.luau` e `src/shared/Monsters.luau`. Na pasta do projeto:
+
+```powershell
+.\.tools\lune\lune.exe run tests/run.luau
+```
+
+```powershell
+.\.tools\rojo\rojo.exe build -o build/PuxeOMonstro.rbxl
+```
+
+O primeiro confere as regras e o segundo gera o arquivo. Se mexer no salvamento, rode também `tests/save.luau`. `.tools` não vai para o GitHub: em outro PC, baixe o Rojo (rojo-rbx/rojo) e o Lune (lune-org/lune) das páginas oficiais.

@@ -69,6 +69,45 @@ function Rules.catchReward(monster: Monsters.Monster): number
 	return math.floor(monster.income * Config.CatchRewardSeconds)
 end
 
+--- Consolo quando o monstro escapa: cresce com o quanto ele chegou a subir (0 a 1).
+--- Sem isso, um iniciante ganharia uma fortuna só por segurar a corda do Colosso.
+function Rules.escapeReward(monster: Monsters.Monster, progress: number): number
+	local share = Config.EscapeShare * math.clamp(progress, 0, 1)
+	return math.max(1, math.floor(Rules.catchReward(monster) * share))
+end
+
+--- Prêmio de quem escapou do Colosso.
+function Rules.survivorReward(income: number): number
+	return math.floor(Config.GiantSurvivorBase + income * Config.GiantSurvivorSeconds)
+end
+
+--- Renda por segundo de uma lista de monstros.
+function Rules.income(ids: { string }): number
+	local total = 0
+	for _, id in ids do
+		local monster = Monsters.ById[id]
+		if monster then
+			total += monster.income
+		end
+	end
+	return total
+end
+
+--- Põe um monstro na lista. Sem vaga, tira o de menor renda (pode ser o novo) e devolve o id dele.
+function Rules.addToPen(ids: { string }, id: string, capacity: number): string?
+	table.insert(ids, id)
+	if #ids <= capacity then
+		return nil
+	end
+	local worst = #ids
+	for index, other in ids do
+		if Monsters.ById[other].income < Monsters.ById[ids[worst]].income then
+			worst = index
+		end
+	end
+	return table.remove(ids, worst)
+end
+
 --- Avança a puxada. `work` é o quanto já subiu (0 até o peso do monstro).
 function Rules.advancePull(work: number, weight: number, force: number, dt: number): number
 	return math.clamp(work + force - weight * Config.DrainPerWeight * dt, 0, weight)

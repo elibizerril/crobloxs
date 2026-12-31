@@ -9,6 +9,7 @@ Um buraco no centro do mapa, 6 cordas em volta e 8 cercados (um por jogador, 8 p
 1. O jogador pega uma corda (`ProximityPrompt`). O servidor sorteia o monstro e não revela qual é.
 2. Tocar em PUXAR soma a força do jogador. O monstro puxa de volta conforme o peso. Há 20 s de limite.
 3. Outros jogadores podem ajudar na mesma corda (até 4). Quem pegou a corda fica com o monstro; cada ajudante recebe metade do prêmio em moedas.
+   Se o tempo acabar, quem puxou ganha um consolo que cresce com a altura a que o monstro chegou. Se o dono soltar a corda, ninguém ganha.
 4. O monstro vai para o cercado do dono e rende moedas por segundo. Cercado cheio: o jogo vende sozinho o de menor renda, contando o novo.
 5. Moedas compram força e vagas. Fora do jogo, os monstros rendem 25% por até 2 horas.
 
@@ -35,5 +36,5 @@ Não se vende sorte nem moedas. O sorteio (`Rules.pick`) não recebe força nem 
 
 ## Situação
 
-Prontos: configuração, monstros, regras, textos, aparência e montagem dos monstros. Ainda sem teste.
-Faltam: servidor, cliente, mapa, testes e o guia `docs/COMO-TESTAR.md`.
+Escritos: regras, servidor, telas, mapa e testes das regras (`tests/`). Os testes das regras passam no Lune.
+Ainda não foi jogado no Roblox Studio. Passos em `docs/COMO-TESTAR.md`.
