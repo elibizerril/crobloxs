@@ -62,6 +62,14 @@ O boneco azul é só do teste, feito sem arquivos da Roblox. As fotos ficam em `
 
 ## Antes de publicar
 
+Regras do Roblox conferidas em dezembro de 2026 na documentação oficial (create.roblox.com/docs); podem mudar.
+
+- **Privado:** todo jogo novo nasce assim. Dá para convidar até 10 amigos em **File > Invite early testers**.
+- **Público para 16 anos ou mais:** conta em dia, idade verificada (rosto ou documento) e a pergunta de conteúdo restrito do questionário.
+- **Menores de 16:** além disso, verificação em duas etapas, questionário completo, 2 meses seguidos de assinatura ou taxa de 1.000 Robux, e avaliação do Roblox depois de um período com jogadores 16+.
+
+Passos:
+
 1. Publique como **privado** e, nas configurações do jogo, deixe **8 jogadores por servidor**. São 8 cercados.
 2. Ligue **Enable Studio Access to API Services** em Experience Settings > Security para testar o salvamento.
 3. Crie no Creator Hub os dois passes e o produto. Copie os IDs para `Products`, em `src/shared/Config.luau`. Enquanto o ID for 0, o jogo publicado mostra "Em breve".
