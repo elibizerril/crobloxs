@@ -13,6 +13,9 @@
       },
       "Robo": {
         "$path": "tests/studio/server"
+      },
+      "Boneco": {
+        "$path": "tests/boneco"
       }
     },
     "ServerStorage": {

@@ -34,6 +34,14 @@ Esses atalhos não existem no jogo publicado.
 - **Dois jogadores:** na aba **Test**, escolha 2 jogadores em Clients and Servers e clique em Start. Faça um pegar a corda e o outro ajudar.
 - **Celular:** na aba **Test**, clique em **Device** e escolha um telefone.
 
+## Jogar sem o avatar
+
+Se o avatar não carregar, use `build/Jogar.rbxl`: é o mesmo jogo, do zero, com um boneco azul no lugar do avatar.
+
+```powershell
+.\.tools\rojo\rojo.exe build jogar.project.json -o build/Jogar.rbxl
+```
+
 ## O robô que joga sozinho
 
 Há uma versão de teste com um robô que joga a partida inteira e escreve o resultado na Saída. Ela não entra no jogo de verdade. Gere e abra `build/Teste.rbxl`:

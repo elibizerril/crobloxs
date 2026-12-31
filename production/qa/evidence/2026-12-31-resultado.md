@@ -9,6 +9,7 @@ Versão de teste (`test.project.json`) no Roblox Studio 0.751, neste PC.
 | Partida do robô, celular simulado (iPhone XR) | 0 falhas |
 | Dois jogadores na mesma corda | 0 falhas nas duas janelas; dono ficou com o monstro e ajudante recebeu o prêmio |
 | Arquivo final `PuxeOMonstro.rbxl` | Abre e mostra mapa e telas; o avatar não aparece com a conta usada |
+| `Jogar.rbxl` (boneco azul), com teclado e clique | Andar, pegar com E, puxar com clique e espaço (tocando e segurando), soltar, vender, comprar força e renascer funcionaram |
 
 O robô confere: pedidos inválidos, distância da corda, puxar, soltar, captura, cercado, renda, venda, força, vaga, loja no modo de teste, fúria, Colosso (pega e escapa) e queda no buraco.
 

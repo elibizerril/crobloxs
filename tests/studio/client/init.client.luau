@@ -254,7 +254,7 @@ local function solo()
 	end)
 	local angle = 0
 	robot:InvokeServer("goto", Vector3.new(0, 4, 52))
-	photo("colosso", Vector3.new(14, 14, 58), Vector3.new(0, 10, 0), 4.5)
+	photo("colosso", Vector3.new(14, 14, 58), Vector3.new(0, 10, 0), 2.5)
 	coins = state.coins
 	local survived = false
 	for _ = 1, 500 do
@@ -262,6 +262,7 @@ local function solo()
 			survived = true
 			break
 		end
+		coins = state.coins -- o último valor antes do prêmio
 		-- Sempre do lado oposto ao do Colosso
 		local giant = workspace:FindFirstChild("Colosso")
 		local position = giant and giant:GetAttribute("Alvo") or Vector3.zero
@@ -270,7 +271,9 @@ local function solo()
 		task.wait(0.1)
 	end
 	check("sobreviveu ao Colosso", survived)
-	check("prêmio de quem escapou", state.coins >= coins + 100, state.coins - coins)
+	task.wait(0.5)
+	-- Mais do que o cercado rende nesse meio segundo: só passa se o prêmio entrou
+	check("prêmio de quem escapou", survived and state.coins - coins >= 100 + state.income * 3, state.coins - coins)
 
 	-- Cair no buraco
 	robot:InvokeServer("goto", Vector3.new(0, 2, 0))
