@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rules"))
 local Hud = require(script.Hud)
 local Panels = require(script.Panels)
+local Pose = require(script.Pose)
 local PullScreen = require(script.PullScreen)
 local Ui = require(script.Ui)
 local World = require(script.World)
@@ -33,10 +34,14 @@ Panels.onError = function(key)
 end
 PullScreen.onTap = function()
 	World.shake(0.12)
+	Pose.heave(player, 0.7)
 end
 
 PullScreen.onHit = function(kind)
 	World.shake(if kind == "perfect" then 0.5 else 0.25)
+	if kind == "perfect" then
+		Pose.heave(player, 1.6)
+	end
 end
 
 local state: any = nil
@@ -95,6 +100,7 @@ player:GetAttributeChangedSignal("Corda"):Connect(function()
 end)
 
 World.start()
+Pose.start()
 remote("Action"):FireServer("ready")
 
 task.spawn(function()
