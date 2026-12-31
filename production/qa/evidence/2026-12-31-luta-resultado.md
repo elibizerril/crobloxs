@@ -15,12 +15,19 @@
 - Robô: o golpe certo passou a ser testado de propósito e a fuga do Colosso só corre quando ele chega perto.
   A fuga falhou uma vez no celular; a causa provável é o próprio robô, mas não foi confirmada.
 
-## Para decidir
+## Regra nova: todo monstro se debate ao menos uma vez
 
-- Com força alta, comuns sobem em cerca de 1,5 s e incomuns em 2,1 s. A primeira debatida só vem
-  depois de 2,3 s, no mínimo: esses monstros são capturados sem luta.
+| Teste | Resultado |
+|---|---|
+| Regras (Lune) | 716 passaram, 0 falharam |
+| Robô, tela de PC | 0 falhas, já com o mascote corrigido |
+| Robô, celular simulado (iPhone 17 Pro) | 0 falhas |
+| Dois jogadores na mesma corda | 0 falhas nas duas janelas |
+
+Com força nível 18 em dobro, seis comuns (14 a 24 kg, três em cada tela) pararam em 75%, se debateram
+e só então saíram. O robô confere isso em cada captura forte.
 
 ## Não testado
 
-- Dois jogadores com a luta nova, celular de verdade, avatar normal, sons e salvamento na Roblox.
+- Celular de verdade, avatar normal, sons e salvamento na Roblox.
 - Trocar o dia (presente do dia seguinte) e completar as três missões dentro do Studio.

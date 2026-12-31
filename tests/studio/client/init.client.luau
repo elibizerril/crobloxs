@@ -255,7 +255,22 @@ local function solo()
 
 	for round = 1, 3 do
 		task.wait(1.6)
+		-- Nem o mais forte pula a luta: antes dela, a puxada para perto do topo
+		local rope = ropePart(round + 1)
+		local fought, top = false, 0
+		local climbing = rope:GetAttributeChangedSignal("Progresso"):Connect(function()
+			if not fought then
+				top = math.max(top, tonumber(rope:GetAttribute("Progresso")) or 0)
+			end
+		end)
+		local fighting = rope:GetAttributeChangedSignal("Fase"):Connect(function()
+			fought = fought or rope:GetAttribute("Fase") == "strike"
+		end)
 		check(`pegou mais um ({round})`, catchOne(round + 1, "forte"))
+		climbing:Disconnect()
+		fighting:Disconnect()
+		check(`ele se debateu antes de sair ({round})`, fought and top <= 0.76, top)
+		print(`ROBO nota: nível {state.strength}, {rope:GetAttribute("Peso")} kg, subiu até {top} antes da luta`)
 	end
 	-- Golpe certo de propósito: espera ele cansar sem puxar antes (forte demais, sobe antes da luta)
 	task.wait(1.6)
