@@ -35,6 +35,12 @@ remote.OnServerInvoke = function(player: Player, name: any, value: any): any
 		workspace:SetAttribute("TesteMoedas", nil)
 		task.wait()
 		workspace:SetAttribute("TesteMoedas", value)
+	elseif name == "monsters" then
+		local server = game:GetService("ServerScriptService"):WaitForChild("Server")
+		local pens = (require :: any)(server:WaitForChild("Pens"))
+		for _ = 1, 3 do
+			pens.add(player, value)
+		end
 	elseif name == "rage" then
 		workspace:SetAttribute("TesteColosso", nil)
 		task.wait()

@@ -220,7 +220,7 @@ end
 
 function Data.income(player: Player): number
 	local profile = Data.get(player)
-	return if profile then Rules.income(profile.monsters) else 0
+	return if profile then Rules.income(profile.monsters) * (1 + Rules.albumBonus(profile.album)) else 0
 end
 
 function Data.start()

@@ -4,7 +4,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
+local Monsters = require(ReplicatedStorage.Shared.Monsters)
 local Rules = require(ReplicatedStorage.Shared.Rules)
+local Today = require(ReplicatedStorage.Shared.Today)
 local Ui = require(script.Parent.Ui)
 
 local MAX_TOASTS = 3
@@ -21,12 +24,19 @@ local toastList: Frame
 local menuButtons: { [string]: TextButton } = {}
 local lastCoins = -1
 
+local GOLD = Color3.fromRGB(214, 150, 20)
 local TOAST_COLORS: { [string]: Color3 } = {
 	["notice.caught"] = Ui.Colors.Green,
 	["notice.helped"] = Ui.Colors.Green,
 	["notice.giantSurvived"] = Ui.Colors.Green,
 	["notice.thanks"] = Ui.Colors.Green,
 	["notice.offline"] = Ui.Colors.Green,
+	["notice.mission"] = Ui.Colors.Green,
+	["notice.gift"] = Ui.Colors.Green,
+	["notice.newType"] = Ui.Colors.Blue,
+	["notice.pet"] = Ui.Colors.Blue,
+	["notice.fused"] = GOLD,
+	["notice.missionAll"] = GOLD,
 	["notice.escaped"] = Ui.Colors.Gray,
 	["notice.poor"] = Ui.Colors.Red,
 	["notice.giant"] = Ui.Colors.Red,
@@ -41,6 +51,10 @@ local TOAST_SOUNDS: { [string]: string } = {
 	["notice.escaped"] = "lose",
 	["notice.sold"] = "coin",
 	["notice.offline"] = "coin",
+	["notice.mission"] = "win",
+	["notice.missionAll"] = "win",
+	["notice.gift"] = "coin",
+	["notice.fused"] = "win",
 	["notice.poor"] = "lose",
 	["notice.giant"] = "giant",
 	["notice.giantCaughtYou"] = "lose",
@@ -48,6 +62,7 @@ local TOAST_SOUNDS: { [string]: string } = {
 }
 
 local MENU = {
+	{ name = "today", icon = "🎁", text = "ui.today", color = Color3.fromRGB(236, 150, 40) },
 	{ name = "strength", icon = "💪", text = "ui.strength", color = Ui.Colors.Red },
 	{ name = "pen", icon = "🐾", text = "ui.pen", color = Ui.Colors.Green },
 	{ name = "album", icon = "📖", text = "ui.album", color = Ui.Colors.Blue },
@@ -115,7 +130,7 @@ function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 
 	local menu = Ui.new("Frame", {
 		Name = "Menu",
-		Size = UDim2.fromOffset(122, 122),
+		Size = UDim2.fromOffset(122, 186),
 		BackgroundTransparency = 1,
 		Parent = gui,
 	}, {
@@ -144,19 +159,21 @@ function Hud.build(gui: ScreenGui, openPanel: (string) -> ())
 	-- com elas porque o canto direito é da lista de jogadores.
 	local function place()
 		if gui.AbsoluteSize.Y < SMALL_HEIGHT then
+			menu.Size = UDim2.fromOffset(186, 122)
 			menu.AnchorPoint = Vector2.zero
 			menu.Position = UDim2.fromOffset(8, 6)
-			top.Position = UDim2.fromOffset(138, 6)
-			boostLabel.Position = UDim2.fromOffset(142, 50)
+			top.Position = UDim2.fromOffset(202, 6)
+			boostLabel.Position = UDim2.fromOffset(206, 50)
 			-- Entre as moedas e a borda direita
 			toastList.AnchorPoint = Vector2.new(1, 0)
 			toastList.Position = UDim2.new(1, -8, 0, 8)
-			toastList.Size = UDim2.new(1, -334, 0, 110)
+			toastList.Size = UDim2.new(1, -398, 0, 110)
 		else
+			menu.Size = UDim2.fromOffset(122, 186)
 			menu.AnchorPoint = Vector2.new(0, 0.5)
 			menu.Position = UDim2.new(0, 14, 0.5, 0)
-			top.Position = UDim2.new(0, 14, 0.5, 72)
-			boostLabel.Position = UDim2.new(0, 18, 0.5, 116)
+			top.Position = UDim2.new(0, 14, 0.5, 104)
+			boostLabel.Position = UDim2.new(0, 18, 0.5, 148)
 			toastList.AnchorPoint = Vector2.new(0.5, 0)
 			toastList.Position = UDim2.new(0.5, 0, 0, 8)
 			toastList.Size = UDim2.new(0.5, 0, 0, 110)
@@ -210,7 +227,13 @@ function Hud.toast(key: string, args: { any })
 	end)
 end
 
---- Atualiza moedas, renda e o destaque do botão de força.
+local function highlight(name: string, on: boolean)
+	local stroke = menuButtons[name]:FindFirstChildOfClass("UIStroke") :: UIStroke
+	stroke.Color = if on then Ui.Colors.Yellow else Ui.Colors.Dark
+	stroke.Thickness = if on then 4 else 2
+end
+
+--- Atualiza moedas, renda e o destaque dos botões que têm algo a fazer.
 function Hud.update(state: any)
 	coinsLabel.Text = `💰 {Rules.format(state.coins)}`
 	incomeLabel.Text = Ui.text("ui.income", Rules.format(state.income))
@@ -220,10 +243,20 @@ function Hud.update(state: any)
 	lastCoins = state.coins
 
 	local price = Rules.strengthCost(state.strength)
-	local stroke = menuButtons.strength:FindFirstChildOfClass("UIStroke") :: UIStroke
-	local canBuy = price ~= nil and state.coins >= price
-	stroke.Color = if canBuy then Ui.Colors.Yellow else Ui.Colors.Dark
-	stroke.Thickness = if canBuy then 4 else 2
+	highlight("strength", price ~= nil and state.coins >= price)
+	highlight("today", Hud.hasGift(state))
+	local counts: { [string]: number } = {}
+	local canFuse = false
+	for _, id in state.monsters do
+		counts[id] = (counts[id] or 0) + 1
+		canFuse = canFuse or (counts[id] >= Config.FuseCount and not Monsters.ById[id].gold)
+	end
+	highlight("pen", canFuse)
+end
+
+--- O presente de hoje ainda não foi pego.
+function Hud.hasGift(state: any): boolean
+	return Today.giftStep(state.streak, state.giftDay, Today.day(workspace:GetServerTimeNow())) ~= nil
 end
 
 function Hud.setHint(text: string)

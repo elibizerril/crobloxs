@@ -9,11 +9,13 @@ local ServerStorage = game:GetService("ServerStorage")
 local Monsters = require(ReplicatedStorage.Shared.Monsters)
 local Rules = require(ReplicatedStorage.Shared.Rules)
 local Texts = require(ReplicatedStorage.Shared.Texts)
+local Daily = require(script.Daily)
 local Data = require(script.Data)
 local Giant = require(script.Giant)
 local Map = require(script.Map)
 local Net = require(script.Net)
 local Pens = require(script.Pens)
+local Pets = require(script.Pets)
 local Ropes = require(script.Ropes)
 local Shop = require(script.Shop)
 
@@ -55,6 +57,12 @@ local function sendState(player: Player)
 		monsters = profile.monsters,
 		album = profile.album,
 		income = Data.income(player),
+		pet = profile.pet,
+		goldenPulls = profile.goldenPulls,
+		streak = profile.streak,
+		giftDay = profile.giftDay,
+		missionDay = profile.missionDay,
+		missions = profile.missions,
 	})
 end
 
@@ -74,6 +82,7 @@ end
 local function onCharacter(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid and humanoid:IsA("Humanoid") then
+		Pets.applySpeed(player)
 		humanoid.Died:Connect(function()
 			Ropes.leave(player)
 		end)
@@ -100,6 +109,7 @@ local function onPlayer(player: Player)
 	addScoreboard(player)
 	Pens.assign(player)
 	Pens.refresh(player)
+	Daily.refresh(player)
 	payOffline(player)
 	Data.touch(player)
 	if not Data.isPersistent(player) then
@@ -115,6 +125,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	Ropes.leave(player)
 	Pens.free(player)
+	Pets.free(player)
 	Data.release(player)
 end)
 
@@ -138,7 +149,23 @@ local ACTIONS: { [string]: (Player, unknown) -> () } = {
 			local price = Rules.sellPrice(monster)
 			Data.addCoins(player, price)
 			Net.notice(player, "notice.sold", `name.{monster.id}`, Rules.format(price))
+			Daily.count(player, "sell")
 		end
+	end,
+	fuse = function(player, id)
+		local golden = type(id) == "string" and Pens.fuse(player, id)
+		if golden then
+			Net.notice(player, "notice.fused", `name.{golden}`)
+			Daily.count(player, "fuse")
+		end
+	end,
+	pet = function(player, id)
+		if type(id) == "string" and Pets.choose(player, id) then
+			Net.notice(player, "notice.pet", `name.{id}`)
+		end
+	end,
+	gift = function(player)
+		Daily.claimGift(player)
 	end,
 	test = function(player, product)
 		Shop.test(player, product)
@@ -161,6 +188,16 @@ task.spawn(function()
 			if income > 0 then
 				Data.addCoins(player, income * dt)
 			end
+		end
+	end
+end)
+
+-- Quem joga na virada do dia recebe as missões novas.
+task.spawn(function()
+	while true do
+		task.wait(30)
+		for _, player in Players:GetPlayers() do
+			Daily.refresh(player)
 		end
 	end
 end)
@@ -205,6 +242,8 @@ if RunService:IsStudio() then
 	if spec and spec:IsA("ModuleScript") then
 		local run = (require :: any)(spec)
 		local passed, failures = run({
+			Fight = require(ReplicatedStorage.Shared.Fight),
+			Today = require(ReplicatedStorage.Shared.Today),
 			Config = require(ReplicatedStorage.Shared.Config),
 			Monsters = Monsters,
 			Rules = Rules,

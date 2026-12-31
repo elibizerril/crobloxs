@@ -33,7 +33,7 @@ local PT: { [string]: string } = {
 	["sign.pen"] = "Cercado de {1}",
 
 	["hint.go"] = "Vá até o buraco e pegue uma corda!",
-	["hint.tap"] = "Toque rápido em PUXAR!",
+	["hint.tap"] = "Toque rápido em PUXAR! Quando ele se debater, PARE.",
 	["hint.upgrade"] = "Você já pode comprar mais força!",
 
 	["ui.pull"] = "PUXAR!",
@@ -88,6 +88,48 @@ local PT: { [string]: string } = {
 	["notice.shopError"] = "A loja não respondeu. Tente de novo.",
 	["notice.noSave"] = "Modo de teste: o progresso não será salvo.",
 	["kick.load"] = "Não consegui carregar seu progresso. Entre de novo em um minuto.",
+
+	["golden"] = "{1} Dourado",
+	["ui.today"] = "Hoje",
+	["ui.fight"] = "SEGURA!",
+	["ui.warn"] = "CUIDADO...",
+	["ui.strike"] = "AGORA!",
+	["ui.perfect"] = "GOLPE CERTO! x{1}",
+	["ui.slip"] = "Escorregou! Pare quando ele se debate",
+	["ui.setPet"] = "Levar",
+	["ui.petOn"] = "Guardar",
+	["ui.fuse"] = "Fundir 3",
+	["ui.albumBonus"] = "Descobertas: +{1}% em toda a renda",
+	["ui.goldenFound"] = "Dourado ✓",
+	["ui.goldenMissing"] = "Dourado ?",
+	["ui.gift"] = "Presente do dia {1}",
+	["ui.giftInfo"] = "{1} moedas",
+	["ui.giftGolden"] = "{1} moedas + próximo dourado",
+	["ui.giftClaim"] = "Pegar",
+	["ui.giftTomorrow"] = "Volte amanhã",
+	["ui.missions"] = "Missões de hoje",
+	["ui.missionBonus"] = "Faça as 3: seu próximo monstro vem dourado",
+	["ui.done"] = "Feita!",
+	["power.forca"] = "+{1}% de força",
+	["power.moedas"] = "+{1}% no prêmio",
+	["power.pressa"] = "+{1}% de velocidade",
+	["power.calma"] = "Monstros se debatem {1}% menos",
+	["power.mira"] = "Golpe certo {1}% mais forte",
+	["mission.catch"] = "Pegue {1} monstros",
+	["mission.strike"] = "Acerte {1} golpes certos",
+	["mission.uncommon"] = "Pegue {1} incomuns ou melhores",
+	["mission.sell"] = "Venda {1} monstros",
+	["mission.pet"] = "Pegue {1} monstros com um mascote",
+	["mission.fuse"] = "Funda {1} vez",
+	["hint.golden"] = "Seu próximo monstro será dourado!",
+	["hint.pet"] = "Abra Cercado e leve um monstro com você!",
+	["hint.gift"] = "Seu presente de hoje está em Hoje!",
+	["notice.newType"] = "Descoberta! +{1}% em toda a renda",
+	["notice.fused"] = "Fusão! Você criou {1}",
+	["notice.pet"] = "{1} agora anda com você",
+	["notice.mission"] = "Missão feita! +{1} moedas",
+	["notice.missionAll"] = "3 missões feitas! Seu próximo monstro será dourado",
+	["notice.gift"] = "Presente do dia {1}: +{2} moedas",
 }
 
 local EN: { [string]: string } = {
@@ -121,7 +163,7 @@ local EN: { [string]: string } = {
 	["sign.pen"] = "{1}'s pen",
 
 	["hint.go"] = "Go to the hole and grab a rope!",
-	["hint.tap"] = "Tap PULL fast!",
+	["hint.tap"] = "Tap PULL fast! When it struggles, STOP.",
 	["hint.upgrade"] = "You can buy more strength!",
 
 	["ui.pull"] = "PULL!",
@@ -176,6 +218,48 @@ local EN: { [string]: string } = {
 	["notice.shopError"] = "The shop did not answer. Try again.",
 	["notice.noSave"] = "Test mode: progress will not be saved.",
 	["kick.load"] = "Could not load your progress. Please rejoin in a minute.",
+
+	["golden"] = "Golden {1}",
+	["ui.today"] = "Today",
+	["ui.fight"] = "HOLD!",
+	["ui.warn"] = "CAREFUL...",
+	["ui.strike"] = "NOW!",
+	["ui.perfect"] = "PERFECT HIT! x{1}",
+	["ui.slip"] = "You slipped! Stop while it struggles",
+	["ui.setPet"] = "Take",
+	["ui.petOn"] = "Put back",
+	["ui.fuse"] = "Fuse 3",
+	["ui.albumBonus"] = "Discoveries: +{1}% to all income",
+	["ui.goldenFound"] = "Golden ✓",
+	["ui.goldenMissing"] = "Golden ?",
+	["ui.gift"] = "Day {1} gift",
+	["ui.giftInfo"] = "{1} coins",
+	["ui.giftGolden"] = "{1} coins + next one golden",
+	["ui.giftClaim"] = "Claim",
+	["ui.giftTomorrow"] = "Come back tomorrow",
+	["ui.missions"] = "Today's missions",
+	["ui.missionBonus"] = "Finish all 3: your next monster comes out golden",
+	["ui.done"] = "Done!",
+	["power.forca"] = "+{1}% strength",
+	["power.moedas"] = "+{1}% catch reward",
+	["power.pressa"] = "+{1}% speed",
+	["power.calma"] = "Monsters struggle {1}% less",
+	["power.mira"] = "Perfect hits {1}% stronger",
+	["mission.catch"] = "Catch {1} monsters",
+	["mission.strike"] = "Land {1} perfect hits",
+	["mission.uncommon"] = "Catch {1} uncommon or better",
+	["mission.sell"] = "Sell {1} monsters",
+	["mission.pet"] = "Catch {1} monsters with a pet",
+	["mission.fuse"] = "Fuse {1} time",
+	["hint.golden"] = "Your next monster will be golden!",
+	["hint.pet"] = "Open Pen and take a monster with you!",
+	["hint.gift"] = "Your gift is waiting in Today!",
+	["notice.newType"] = "Discovery! +{1}% to all income",
+	["notice.fused"] = "Fusion! You made {1}",
+	["notice.pet"] = "{1} now walks with you",
+	["notice.mission"] = "Mission done! +{1} coins",
+	["notice.missionAll"] = "All 3 missions done! Your next monster will be golden",
+	["notice.gift"] = "Day {1} gift: +{2} coins",
 }
 
 local Texts = { Pt = PT, En = EN }
@@ -183,6 +267,10 @@ local Texts = { Pt = PT, En = EN }
 --- Devolve o texto no idioma de `locale` ("pt-br", "en-us"...), com os valores no lugar.
 function Texts.get(locale: string, key: string, ...: any): string
 	local source = if string.sub(string.lower(locale), 1, 2) == "pt" then PT else EN
+	-- "name.sapo+" é o dourado de "name.sapo"
+	if string.sub(key, 1, 5) == "name." and string.sub(key, -1) == "+" then
+		return Texts.get(locale, "golden", Texts.get(locale, string.sub(key, 1, -2)))
+	end
 	local text = source[key] or key
 	local args = { ... }
 	return (string.gsub(text, "{(%d+)}", function(index)

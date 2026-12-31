@@ -20,6 +20,7 @@ Net.Tap = event("Tap") -- cliente: um puxão
 Net.Action = event("Action") -- cliente: (nome, argumento)
 Net.State = event("State") -- servidor: o progresso do próprio jogador
 Net.Notice = event("Notice") -- servidor: (chave do texto, valores)
+Net.Hit = event("Hit") -- servidor: ("perfect" | "slip", golpes certos seguidos)
 Net.Reveal = event("Reveal") -- servidor: (id do monstro, número da corda)
 folder.Parent = ReplicatedStorage
 

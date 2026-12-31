@@ -14,6 +14,11 @@ O aviso "Modo de teste: o progresso não será salvo" é normal enquanto o jogo 
 |---|---|
 | Ande até o buraco e aperte **E** perto de uma corda | O personagem para virado para o buraco e aparece o botão PUXAR |
 | Clique rápido em PUXAR (ou use espaço) | A barra enche e um vulto sobe do buraco |
+| Pare quando aparecer **SEGURA!** e clique assim que aparecer **AGORA!** | Aparece "GOLPE CERTO!" e a barra dá um salto |
+| Continue clicando durante **SEGURA!** | Aparece "Escorregou!" e a barra desce |
+| Abra **Hoje** e pegue o presente | As moedas entram e o botão muda para "Volte amanhã" |
+| Abra **Cercado** e clique em **Levar** | O monstro passa a andar com você |
+| Com 3 iguais, clique em **Fundir 3** | Eles viram um dourado |
 | Encha a barra | O monstro aparece, você ganha moedas e ele vai para o seu cercado |
 | Abra **Cercado** e venda um monstro | Ele some do cercado e as moedas entram |
 | Abra **Força** e compre um nível | O preço sai das moedas e o puxão fica mais forte |

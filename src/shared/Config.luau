@@ -13,16 +13,53 @@ return table.freeze({
 	DataStoreName = "Jogadores_v1",
 
 	-- Puxada
-	PullTimeLimit = 20, -- segundos até o monstro escapar
+	PullTimeLimit = 24, -- segundos até o monstro escapar
 	DrainPerWeight = 0.06, -- quanto o monstro puxa de volta por segundo, por kg
 	MaxTapsPerSecond = 9, -- toques acima disso são ignorados pelo servidor
-	HoldTapsPerSecond = 4, -- segurar o botão equivale a este ritmo
+	HoldTapsPerSecond = 5, -- segurar o botão equivale a este ritmo
+	MaxTapShare = 0.08, -- um toque nunca sobe mais que isto do peso: até o fraco dá luta
+	TapShareTierLoss = 0.35, -- raridade maior sobe menos por toque
 	MaxPullersPerRope = 4,
 	RopeCooldown = 1.5,
 	HelperShare = 0.5, -- parte do prêmio de captura paga a cada ajudante
 	EscapeShare = 0.2, -- consolo quando o monstro escapa
 	CatchRewardSeconds = 10, -- prêmio de captura = renda do monstro x isto
 	SellSeconds = 30, -- preço de venda = renda do monstro x isto
+
+	-- Luta: o monstro avisa, se debate e cansa. Puxar enquanto ele se debate perde terreno;
+	-- o primeiro toque quando ele cansa vale por muitos.
+	CalmMin = 1.6,
+	CalmMax = 2.6,
+	WarnSeconds = 0.7,
+	FightSeconds = 1,
+	FightSecondsPerTier = 0.12, -- raridade maior se debate por mais tempo
+	FightGrace = 0.35, -- folga da rede e do reflexo: toque aqui não conta nem pune
+	StrikeSeconds = 0.9,
+	StrikePower = 7, -- o golpe certo vale por tantos toques
+	ComboBonus = 0.1, -- cada golpe certo seguido aumenta os puxões
+	MaxCombo = 5,
+	SlipShare = 0.08, -- parte do peso perdida quando o dono escorrega
+	SlipCooldown = 0.4,
+
+	-- Mascote: tamanho do poder por raridade (comum a colosso); dourado multiplica
+	PetPower = table.freeze({ 0.1, 0.15, 0.22, 0.3, 0.4 }),
+	PetGoldMultiplier = 1.5,
+	PetScale = 0.62,
+	WalkSpeed = 18,
+
+	-- Fusão e álbum
+	FuseCount = 3,
+	GoldIncome = 5, -- renda do dourado = renda do comum x isto
+	AlbumBonus = 0.02, -- cada tipo descoberto aumenta toda a renda
+	AlbumGoldBonus = 0.03,
+
+	-- Hoje: missões e presente
+	MissionBase = 120,
+	MissionIncomeSeconds = 90,
+	GiftBase = 80, -- vezes o dia da sequência
+	GiftIncomeSeconds = 45, -- vezes o dia da sequência
+	GiftDays = 7,
+	GiftGoldenDays = table.freeze({ [3] = true, [7] = true }),
 
 	-- Força
 	StrengthGrowth = 1.28,

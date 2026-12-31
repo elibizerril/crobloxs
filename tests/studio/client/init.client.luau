@@ -17,7 +17,11 @@ local panels: any = (require :: any)(player:WaitForChild("PlayerScripts"):WaitFo
 
 local state: any = nil
 local notices: { [string]: number } = {}
+local hits: { [string]: number } = {}
 local failures = 0;
+(remotes:WaitForChild("Hit") :: RemoteEvent).OnClientEvent:Connect(function(kind)
+	hits[kind] = (hits[kind] or 0) + 1
+end);
 (remotes:WaitForChild("State") :: RemoteEvent).OnClientEvent:Connect(function(new)
 	state = new
 end);
@@ -66,9 +70,17 @@ local function grab(index: number): boolean
 end
 
 local function tapUntilDone(): boolean
-	return waitFor(25, function()
-		tap:FireServer()
-		return player:GetAttribute("Corda") == nil
+	-- Como uma pessoa atenta: para quando o monstro se debate e volta quando ele cansa
+	return waitFor(30, function()
+		local index = player:GetAttribute("Corda")
+		if index == nil then
+			return true
+		end
+		if ropePart(index):GetAttribute("Fase") ~= "fight" then
+			tap:FireServer()
+			task.wait(0.08)
+		end
+		return false
 	end)
 end
 
@@ -79,7 +91,7 @@ end
 
 -- Mostra cada janela por um tempo, para as capturas de tela.
 local function showPanels(seconds: number)
-	for _, name in { "strength", "pen", "album", "shop" } do
+	for _, name in { "today", "strength", "pen", "album", "shop" } do
 		print(`ROBO janela: {name}`)
 		panels.open(name)
 		task.wait(seconds)
@@ -163,7 +175,32 @@ local function solo()
 	check("cercado rende moedas", state.coins > earlier, state.coins - earlier)
 
 	-- Vender
+	-- Mascote
 	local id = state.monsters[1]
+	action:FireServer("pet", "colosso")
+	action:FireServer("pet", id)
+	check("mascote escolhido", waitFor(2, function()
+		return state.pet == id
+	end), state.pet)
+	check("mascote aparece", waitFor(2, function()
+		local folder = workspace:FindFirstChild("Mascotes")
+		return folder and #folder:GetChildren() == 1
+	end))
+	task.wait(1)
+	local pet = (workspace:FindFirstChild("Mascotes") :: Instance):GetChildren()[1] :: Model
+	local distance = ((pet:GetPivot().Position - (player.Character :: Model):GetPivot().Position) * Vector3.new(1, 0, 1)).Magnitude
+	check("mascote está perto do dono", distance < 8, distance)
+
+	-- Presente do dia, só uma vez
+	local gifts = state.coins
+	action:FireServer("gift")
+	check("presente chegou", waitFor(2, function()
+		return state.streak == 1 and state.coins >= gifts + 80
+	end), state.coins - gifts)
+	action:FireServer("gift")
+	task.wait(0.5)
+	check("presente não repete", notices["notice.gift"] == 1, notices["notice.gift"])
+
 	local count, coins = #state.monsters, state.coins
 	action:FireServer("sell", id)
 	check("vendeu", waitFor(2, function()
@@ -171,6 +208,7 @@ local function solo()
 	end))
 	task.wait(0.4)
 	check("venda pagou", state.coins >= coins + Rules.sellPrice(Monsters.ById[id]), state.coins - coins)
+	check("mascote vendido deixa de seguir", state.pet == "" or table.find(state.monsters, state.pet) ~= nil, state.pet)
 	check("saiu do cercado", countShown() == #state.monsters, countShown())
 
 	-- Força e vagas
@@ -213,6 +251,39 @@ local function solo()
 		task.wait(1.6)
 		check(`pegou mais um ({round})`, catchOne(round + 1, "forte"))
 	end
+	check("acertou golpes", hits.perfect ~= nil, hits.perfect)
+	-- Puxar enquanto ele se debate tem de escorregar
+	task.wait(1.6)
+	if grab(5) then
+		waitFor(6, function()
+			return ropePart(5):GetAttribute("Fase") == "fight"
+		end)
+		waitFor(1.5, function()
+			tap:FireServer()
+			task.wait(0.1)
+			return hits.slip ~= nil
+		end)
+		check("escorregou ao puxar na hora errada", hits.slip ~= nil)
+		action:FireServer("release")
+		waitFor(2, function()
+			return player:GetAttribute("Corda") == nil
+		end)
+	end
+
+	-- Fusão: a ajuda de teste dá três sapos
+	robot:InvokeServer("monsters", "sapo")
+	task.wait(0.5)
+	action:FireServer("fuse", "sapo")
+	check("fundiu em dourado", waitFor(2, function()
+		return table.find(state.monsters, "sapo+") ~= nil
+	end), table.concat(state.monsters, ","))
+	check("dourado no álbum", state.album["sapo+"] == true)
+	action:FireServer("pet", "sapo+")
+	waitFor(2, function()
+		return state.pet == "sapo+"
+	end)
+	local walker = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	check("mascote dá velocidade", walker.WalkSpeed > 18.5, walker.WalkSpeed)
 	showPanels(5)
 
 	local monster = (workspace:FindFirstChild("Monstros") :: Instance):GetChildren()[1] :: Model

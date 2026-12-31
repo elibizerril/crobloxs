@@ -1,5 +1,5 @@
 --!strict
--- As quatro janelas do menu: força, cercado, álbum e loja. Uma aberta por vez.
+-- As janelas do menu: hoje, força, cercado, álbum e loja. Uma aberta por vez.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Monsters = require(ReplicatedStorage.Shared.Monsters)
 local Rules = require(ReplicatedStorage.Shared.Rules)
+local Today = require(ReplicatedStorage.Shared.Today)
 local Ui = require(script.Parent.Ui)
 
 local ROW_HEIGHT = 62
@@ -39,6 +40,12 @@ Panels.onError = function(_key: string) end
 
 local function boosted(): boolean
 	return (tonumber(workspace:GetAttribute("BoostAte")) or 0) > workspace:GetServerTimeNow()
+end
+
+local FUSE_COLOR = Color3.fromRGB(214, 150, 20)
+
+local function powerText(monster: Monsters.Monster): string
+	return Ui.text(`power.{monster.power}`, math.round(Rules.petPower(monster) * 100))
 end
 
 local function row(order: number, height: number): Frame
@@ -107,6 +114,48 @@ local function drawStrength()
 	)
 end
 
+-- Um tipo de monstro do cercado: vender, levar como mascote, fundir.
+local function penRow(order: number, monster: Monsters.Monster, count: number)
+	local line = row(order, 104)
+	Ui.monster(monster.id, false, { Position = UDim2.fromOffset(2, 4), Size = UDim2.fromOffset(56, 56), Parent = line })
+	Ui.label({
+		Position = UDim2.fromOffset(62, 6),
+		Size = UDim2.new(1, -72, 0, 24),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = if monster.gold then Ui.Colors.Yellow else Monsters.RarityColors[monster.rarity],
+		Text = Ui.text(`name.{monster.id}`) .. (if count > 1 then ` x{count}` else ""),
+		Parent = line,
+	}, 19)
+	Ui.label({
+		Position = UDim2.fromOffset(62, 32),
+		Size = UDim2.new(1, -72, 0, 20),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Ui.Colors.Soft,
+		Text = `{Ui.text("ui.income", Rules.format(monster.income * count))}  🐾 {powerText(monster)}`,
+		Parent = line,
+	}, 15)
+	local function button(slot: number, text: string, color: Color3, action: string?)
+		Ui.button({
+			Position = UDim2.new((slot - 1) / 3, 6, 0, 58),
+			Size = UDim2.new(1 / 3, -12, 0, 42),
+			Text = text,
+			Parent = line,
+		}, color, 16, function()
+			if action then
+				actionRemote:FireServer(action, monster.id)
+			end
+		end)
+	end
+	local isPet = state.pet == monster.id
+	button(1, Ui.text(if isPet then "ui.petOn" else "ui.setPet"), if isPet then Ui.Colors.Gray else Ui.Colors.Blue, "pet")
+	button(3, Ui.text("ui.sell", `💰{Rules.format(Rules.sellPrice(monster))}`), Ui.Colors.Red, "sell")
+	if not monster.gold then
+		local ready = count >= Config.FuseCount
+		local text = Ui.text("ui.fuse") .. (if ready then "" else ` ({count}/{Config.FuseCount})`)
+		button(2, text, if ready then FUSE_COLOR else Ui.Colors.Gray, if ready then "fuse" else nil)
+	end
+end
+
 local function drawPen()
 	buyRow(
 		1,
@@ -122,41 +171,19 @@ local function drawPen()
 	if #state.monsters == 0 then
 		info(2, Ui.text("ui.emptyPen"), 40)
 	end
-	for order, monster in Monsters.List do
-		local count = counts[monster.id]
-		if count then
-			local line = row(100 - order, ROW_HEIGHT) -- do mais valioso para o menos
-			Ui.monster(monster.id, false, { Position = UDim2.fromOffset(4, 3), Size = UDim2.fromOffset(56, 56), Parent = line })
-			Ui.label({
-				Position = UDim2.fromOffset(66, 7),
-				Size = UDim2.new(0.66, -72, 0, 25),
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextColor3 = Monsters.RarityColors[monster.rarity],
-				Text = Ui.text(`name.{monster.id}`) .. (if count > 1 then ` x{count}` else ""),
-				Parent = line,
-			}, 19)
-			Ui.label({
-				Position = UDim2.fromOffset(66, 34),
-				Size = UDim2.new(0.66, -72, 0, 20),
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextColor3 = Ui.Colors.Soft,
-				Text = Ui.text("ui.income", Rules.format(monster.income * count)),
-				Parent = line,
-			}, 16)
-			Ui.button({
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -8, 0.5, 0),
-				Size = UDim2.new(0.32, 0, 0, 46),
-				Text = Ui.text("ui.sell", `💰{Rules.format(Rules.sellPrice(monster))}`),
-				Parent = line,
-			}, Ui.Colors.Red, 17, function()
-				actionRemote:FireServer("sell", monster.id)
-			end)
+	for order, base in Monsters.List do
+		for _, id in { `{base.id}+`, base.id } do
+			local count = counts[id]
+			if count then
+				-- Do mais valioso para o menos; o dourado logo antes do comum
+				penRow(1000 - order * 2 - (if id == base.id then 0 else 1), Monsters.ById[id], count)
+			end
 		end
 	end
 end
 
 local function drawAlbum()
+	info(0, Ui.text("ui.albumBonus", math.round(Rules.albumBonus(state.album) * 100)), 24).TextColor3 = Ui.Colors.Yellow
 	info(1, Ui.text("ui.albumInfo", Config.PullsToAngerHole), 38)
 	local grid = Ui.new("Frame", {
 		Size = UDim2.new(1, -10, 0, 0),
@@ -166,7 +193,7 @@ local function drawAlbum()
 		Parent = body,
 	}, {
 		Ui.new("UIGridLayout", {
-			CellSize = UDim2.new(0.25, -6, 0, 122),
+			CellSize = UDim2.new(0.25, -6, 0, 138),
 			CellPadding = UDim2.fromOffset(8, 8),
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
@@ -197,6 +224,14 @@ local function drawAlbum()
 			Size = UDim2.new(1, -6, 0, 15),
 			TextColor3 = Ui.Colors.Soft,
 			Text = Ui.text("ui.chance", monster.chance),
+			Parent = cell,
+		}, 13)
+		local golden = state.album[`{monster.id}+`] == true
+		Ui.label({
+			Position = UDim2.fromOffset(3, 118),
+			Size = UDim2.new(1, -6, 0, 15),
+			TextColor3 = if golden then Ui.Colors.Yellow else Ui.Colors.Soft,
+			Text = Ui.text(if golden then "ui.goldenFound" else "ui.goldenMissing"),
 			Parent = cell,
 		}, 13)
 	end
@@ -267,7 +302,79 @@ local function drawShop()
 	info(10, Ui.text("shop.fair"))
 end
 
-local DRAW: { [string]: () -> () } = { strength = drawStrength, pen = drawPen, album = drawAlbum, shop = drawShop }
+local function giftStep(): number?
+	return Today.giftStep(state.streak, state.giftDay, Today.day(workspace:GetServerTimeNow()))
+end
+
+local function drawToday()
+	local step = giftStep()
+	local shown = step or state.streak % Config.GiftDays + 1 -- já pegou: mostra o de amanhã
+	local coins, golden = Today.gift(shown, state.income)
+	local line = row(1, ROW_HEIGHT)
+	Ui.label({ Position = UDim2.fromOffset(6, 7), Size = UDim2.fromOffset(48, 48), Text = "🎁", Parent = line }, 38)
+	Ui.label({
+		Position = UDim2.fromOffset(60, 7),
+		Size = UDim2.new(0.66, -66, 0, 26),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = Ui.text("ui.gift", shown),
+		Parent = line,
+	}, 20)
+	Ui.label({
+		Position = UDim2.fromOffset(60, 34),
+		Size = UDim2.new(0.66, -66, 0, 20),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = if golden then Ui.Colors.Yellow else Ui.Colors.Soft,
+		Text = Ui.text(if golden then "ui.giftGolden" else "ui.giftInfo", Rules.format(coins)),
+		Parent = line,
+	}, 15)
+	Ui.button({
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -8, 0.5, 0),
+		Size = UDim2.new(0.32, 0, 0, 46),
+		Text = Ui.text(if step then "ui.giftClaim" else "ui.giftTomorrow"),
+		Parent = line,
+	}, if step then Ui.Colors.Green else Ui.Colors.Gray, 18, function()
+		if step then
+			actionRemote:FireServer("gift")
+		end
+	end)
+
+	info(2, Ui.text("ui.missions"), 28).TextColor3 = Ui.Colors.Text
+	for order, mission in Today.missions(state.missionDay) do
+		local done = state.missions[mission.kind] or 0
+		local complete = done >= mission.goal
+		local missionLine = row(2 + order, 46)
+		local track = Ui.new("Frame", {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.new(0.3, 0, 0, 24),
+			BackgroundColor3 = Ui.Colors.Dark,
+			ClipsDescendants = true,
+			Parent = missionLine,
+		}, { Ui.corner(12) })
+		Ui.new("Frame", {
+			Size = UDim2.fromScale(math.clamp(done / mission.goal, 0, 1), 1),
+			BackgroundColor3 = Ui.Colors.Green,
+			Parent = track,
+		}, { Ui.corner(12) })
+		Ui.label({
+			Position = UDim2.fromScale(0.05, 0.12),
+			Size = UDim2.fromScale(0.9, 0.76),
+			Text = if complete then Ui.text("ui.done") else `{done}/{mission.goal}`,
+			Parent = track,
+		}, 15)
+		Ui.label({
+			Position = UDim2.fromOffset(12, 8),
+			Size = UDim2.new(0.7, -30, 1, -16),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = Ui.text(`mission.{mission.kind}`, mission.goal),
+			Parent = missionLine,
+		}, 18)
+	end
+	info(10, Ui.text("ui.missionBonus"), 28)
+end
+
+local DRAW: { [string]: () -> () } = { today = drawToday, strength = drawStrength, pen = drawPen, album = drawAlbum, shop = drawShop }
 
 -- Resumo do que a janela mostra. Só redesenha quando isto muda.
 local function contentKey(name: string): string
@@ -275,9 +382,15 @@ local function contentKey(name: string): string
 	if name == "strength" then
 		local price = Rules.strengthCost(state.strength)
 		return `{state.strength}|{price ~= nil and state.coins >= price}|{passes}`
+	elseif name == "today" then
+		local parts = { `{giftStep()}|{state.streak}|{state.missionDay}|{Rules.format(state.income)}` }
+		for _, mission in Today.missions(state.missionDay) do
+			table.insert(parts, tostring(state.missions[mission.kind] or 0))
+		end
+		return table.concat(parts, "|")
 	elseif name == "pen" then
 		local price = Rules.slotCost(state.extraSlots)
-		return `{table.concat(state.monsters, ",")}|{state.capacity}|{price ~= nil and state.coins >= price}`
+		return `{table.concat(state.monsters, ",")}|{state.capacity}|{state.pet}|{price ~= nil and state.coins >= price}`
 	elseif name == "album" then
 		local count = 0
 		for _ in state.album do

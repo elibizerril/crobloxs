@@ -4,6 +4,7 @@
 
 return function(m: any): (number, { string })
 	local Config, Monsters, Rules, Texts, Looks, Profile = m.Config, m.Monsters, m.Rules, m.Texts, m.Looks, m.Profile
+	local Fight, Today = m.Fight, m.Today
 	local portuguese: { [string]: string } = Texts.Pt
 	local english: { [string]: string } = Texts.En
 	local passed = 0
@@ -68,18 +69,36 @@ return function(m: any): (number, { string })
 	equal("não passa do peso", Rules.advancePull(99, 100, 50, 0.1), 100)
 	near("puxão menos peso", Rules.advancePull(50, 100, 10, 1), 50 + 10 - 100 * Config.DrainPerWeight)
 
-	-- Segundos para puxar um monstro com um certo ritmo de toques; nil se escapar
-	local function pullTime(weight: number, strength: number, tapsPerSecond: number): number?
-		local work, clock, taps = 0, 0, 0
+	-- Segundos para puxar um monstro, com a luta de verdade; nil se escapar.
+	-- "segura": botão apertado. "atento": toca, para e acerta o golpe. "afobado": toca sem parar.
+	local function pullTime(monster: any, strength: number, style: string): number?
+		local STEP = 0.05
+		local rate = if style == "segura" then Config.HoldTapsPerSecond else 6
+		local fight = Fight.new(0, monster.tier, 0, function()
+			return 0.5
+		end)
+		local work, clock, nextTap = 0, 0, 0
 		while clock < Config.PullTimeLimit do
-			clock += 0.1
+			clock += STEP
+			local changed = Fight.step(fight, clock)
 			local force = 0
-			while taps < math.floor(clock * tapsPerSecond + 1e-9) do
-				taps += 1
-				force += strength
+			local wants = style == "afobado" or fight.phase ~= "fight"
+			if style == "segura" and fight.phase == "strike" then
+				wants = false
 			end
-			work = Rules.advancePull(work, weight, force, 0.1)
-			if work >= weight then
+			if changed and fight.phase == "strike" then
+				nextTap = clock + 0.25 -- reflexo
+			end
+			if wants and clock >= nextTap then
+				nextTap = clock + 1 / rate
+				local hit, worth = Fight.tap(fight, "eu", clock, 0)
+				force = Rules.tapForce(monster, strength, worth)
+				if hit == "slip" then
+					work = math.max(0, work - monster.weight * Config.SlipShare)
+				end
+			end
+			work = Rules.advancePull(work, monster.weight, force, if fight.phase == "fight" then 0 else STEP)
+			if work >= monster.weight then
 				return clock
 			end
 		end
@@ -87,14 +106,98 @@ return function(m: any): (number, { string })
 	end
 	for _, monster in Monsters.List do
 		if monster.rarity == "comum" then
-			check(`iniciante puxa {monster.id} segurando o botão`, pullTime(monster.weight, 1, Config.HoldTapsPerSecond) ~= nil)
+			check(`iniciante puxa {monster.id} segurando o botão`, pullTime(monster, 1, "segura") ~= nil)
+			check(`iniciante atento puxa {monster.id}`, pullTime(monster, 1, "atento") ~= nil)
 		end
 	end
-	check("iniciante não puxa um raro sozinho", pullTime(Monsters.ById.abacaxi.weight, 1, Config.MaxTapsPerSecond) == nil)
+	local hard = Monsters.ById.batata
+	local attentive, frantic = pullTime(hard, 1, "atento"), pullTime(hard, 1, "afobado")
+	check("prestar atenção é mais rápido que tocar sem parar", attentive ~= nil and (frantic == nil or attentive < frantic), attentive)
+	check("iniciante não puxa um raro sozinho", pullTime(Monsters.ById.abacaxi, 1, "atento") == nil)
 	check(
 		"força máxima puxa o Colosso",
-		pullTime(Monsters.ById.colosso.weight, Rules.strength(Config.MaxStrengthLevel, false, false), 5) ~= nil
+		pullTime(Monsters.ById.colosso, Rules.strength(Config.MaxStrengthLevel, false, false), "atento") ~= nil
 	)
+
+	local strongest = Rules.strength(Config.MaxStrengthLevel, true, true)
+	for _, monster in Monsters.List do
+		local time = pullTime(monster, strongest, "atento")
+		check(`{monster.id} ainda dá luta com força máxima`, time ~= nil and time > 1.4 and time < 12, time)
+	end
+
+	-- Luta
+	local fight = Fight.new(0, 1, 0, function()
+		return 0
+	end)
+	equal("começa calmo", fight.phase, "calm")
+	equal("puxão normal", Fight.tap(fight, "a", 0.1, 0), "pull")
+	check("ainda não muda", not Fight.step(fight, Config.CalmMin - 0.01))
+	Fight.step(fight, Config.CalmMin)
+	equal("avisa antes", fight.phase, "warn")
+	local start = Config.CalmMin + Config.WarnSeconds
+	Fight.step(fight, start)
+	equal("se debate", fight.phase, "fight")
+	equal("folga do reflexo", Fight.tap(fight, "a", start + 0.1, 0), "none")
+	equal("escorrega", Fight.tap(fight, "a", start + 0.5, 0), "slip")
+	equal("não pune duas vezes seguidas", Fight.tap(fight, "a", start + 0.6, 0), "none")
+	Fight.step(fight, fight.ends)
+	equal("cansa", fight.phase, "strike")
+	equal("quem escorregou não acerta o golpe", Fight.tap(fight, "a", fight.started + 0.1, 0), "pull")
+	local kind, worth = Fight.tap(fight, "b", fight.started + 0.1, 0.5)
+	equal("quem esperou acerta", kind, "perfect")
+	near("golpe com mascote e sequência", worth, Config.StrikePower * 1.5 * (1 + Config.ComboBonus))
+	equal("um golpe por rodada", Fight.tap(fight, "b", fight.started + 0.2, 0), "pull")
+	local calmed = Fight.new(0, 5, Config.PetPower[5] * Config.PetGoldMultiplier, function()
+		return 0
+	end)
+	check("mascote mais forte ainda deixa o monstro se debater", calmed.fightSeconds > Config.FightGrace)
+
+	-- Dourados, fusão e mascote
+	for _, monster in Monsters.List do
+		local golden = Monsters.ById[`{monster.id}+`]
+		check(`{monster.id} tem dourado fora do sorteio`, golden.gold and golden.chance == 0 and golden.base == monster.id)
+		check(`{monster.id} tem poder`, portuguese[`power.{monster.power}`] ~= nil)
+	end
+	check("fundir rende mais que três soltos", Config.GoldIncome > Config.FuseCount)
+	local trio = { "sapo", "yeti", "sapo", "sapo", "sapo" }
+	equal("funde três", Rules.fuse(trio, "sapo"), "sapo+")
+	equal("lista depois da fusão", table.concat(trio, ","), "sapo+,yeti,sapo")
+	equal("dois não fundem", Rules.fuse({ "sapo", "sapo" }, "sapo"), nil)
+	equal("dourado não funde", Rules.fuse({ "sapo+", "sapo+", "sapo+" }, "sapo+"), nil)
+	equal("fundir desconhecido", Rules.fuse(trio, "xyz"), nil)
+	near("poder certo", Rules.petBonus("sapo", "pressa"), Config.PetPower[1])
+	near("dourado tem poder maior", Rules.petBonus("sapo+", "pressa"), Config.PetPower[1] * Config.PetGoldMultiplier)
+	equal("poder de outro tipo", Rules.petBonus("sapo", "forca"), 0)
+	equal("sem mascote", Rules.petBonus("", "forca"), 0)
+	near("álbum aumenta a renda", Rules.albumBonus({ sapo = true, ["sapo+"] = true }), Config.AlbumBonus + Config.AlbumGoldBonus)
+	local guarded = { "sapo", "yeti" }
+	equal("mascote não é vendido sozinho", Rules.addToPen(guarded, "dragao", 2, "sapo"), "yeti")
+	equal("nome do dourado", Texts.get("pt-br", "name.sapo+"), "Sapo de Meia Dourado")
+
+	-- Hoje
+	local kinds: { [string]: boolean } = {}
+	local repeats = false
+	for day = 20000, 20019 do
+		local seen: { [string]: boolean } = {}
+		local list = Today.missions(day)
+		repeats = repeats or #list ~= 3
+		for _, mission in list do
+			repeats = repeats or seen[mission.kind] == true
+			seen[mission.kind] = true
+			kinds[mission.kind] = true
+			check(`missão {mission.kind} tem texto`, portuguese[`mission.{mission.kind}`] ~= nil)
+		end
+	end
+	check("três missões diferentes por dia", not repeats)
+	check("todas as missões aparecem", kinds.catch and kinds.strike and kinds.uncommon and kinds.sell and kinds.pet and kinds.fuse)
+	equal("primeiro presente", Today.giftStep(0, 0, 100), 1)
+	equal("não pega duas vezes", Today.giftStep(1, 100, 100), nil)
+	equal("relógio atrasado não dá outro", Today.giftStep(1, 100, 99), nil)
+	equal("dia seguinte continua", Today.giftStep(1, 100, 101), 2)
+	equal("faltar volta ao começo", Today.giftStep(5, 100, 102), 1)
+	equal("depois do 7 vem o 1", Today.giftStep(7, 100, 101), 1)
+	local coins, golden = Today.gift(7, 10)
+	check("sétimo dia é dourado", golden and coins == 7 * (Config.GiftBase + 10 * Config.GiftIncomeSeconds), coins)
 
 	-- Prêmios
 	local frog = Monsters.ById.sapo
@@ -168,6 +271,11 @@ return function(m: any): (number, { string })
 	end
 	check("guarda as 100 compras mais novas", #kept.purchases == 100 and kept.purchases[100] == "compra150")
 	Profile.forgetPurchase(kept, "compra150")
+	local daily = clean({ monsters = { "sapo+" }, pet = "sapo+", streak = 99, missions = { catch = 3, [5] = 1 }, goldenPulls = 2 })
+	check("mascote dourado é mantido", daily.pet == "sapo+" and daily.goldenPulls == 2)
+	equal("mascote que não está no cercado sai", clean({ monsters = {}, pet = "sapo" }).pet, "")
+	equal("sequência limitada", daily.streak, 7)
+	check("missões limpas", daily.missions.catch == 3 and daily.missions[5] == nil)
 	equal("esquece a compra que não salvou", table.find(kept.purchases, "compra150"), nil)
 
 	return passed, failures

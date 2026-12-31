@@ -2,13 +2,16 @@
 -- Monta o modelo de um monstro a partir de MonsterLooks. Serve para o servidor e para o cliente.
 
 local Looks = require(script.Parent.MonsterLooks)
+local Monsters = require(script.Parent.Monsters)
+
+local GOLD = Color3.fromRGB(255, 196, 40)
 
 local MonsterBuilder = {}
 
 --- Largura (o maior lado no chão) e altura do monstro na escala 1, sem contar rotações.
 function MonsterBuilder.measure(id: string): (number, number)
 	local width, height = 1, 1
-	for _, piece in Looks[id] do
+	for _, piece in Looks[Monsters.ById[id].base] do
 		width = math.max(width, 2 * math.abs(piece.at.X) + piece.size.X, 2 * math.abs(piece.at.Z) + piece.size.Z)
 		height = math.max(height, piece.at.Y + piece.size.Y / 2)
 	end
@@ -33,7 +36,8 @@ function MonsterBuilder.build(id: string, scale: number, silhouette: boolean?): 
 	root.Parent = model
 	model.PrimaryPart = root
 
-	for index, piece in Looks[id] do
+	local golden = Monsters.ById[id].gold and not silhouette
+	for index, piece in Looks[Monsters.ById[id].base] do
 		local turn = piece.turn or Vector3.zero
 		local offset = CFrame.new(piece.at * scale)
 			* CFrame.Angles(0, math.rad(turn.Y), 0)
@@ -52,8 +56,15 @@ function MonsterBuilder.build(id: string, scale: number, silhouette: boolean?): 
 		end
 		part.Name = `Peca{index}`
 		part.Size = piece.size * scale
-		part.Color = if silhouette then Color3.fromRGB(20, 16, 30) else piece.color
+		-- O dourado cobre tudo menos o preto e o branco, para o rosto continuar legível.
+		local _, saturation, value = piece.color:ToHSV()
+		local gilded = golden and saturation > 0.12 and value > 0.2
+		part.Color = if silhouette
+			then Color3.fromRGB(20, 16, 30)
+			elseif gilded then piece.color:Lerp(GOLD, 0.72)
+			else piece.color
 		part.Material = if silhouette then Enum.Material.SmoothPlastic else piece.material or Enum.Material.SmoothPlastic
+		part.Reflectance = if gilded then 0.18 else 0
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.Anchored = false

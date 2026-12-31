@@ -60,6 +60,8 @@ print(`{compileAll("src") + compileAll("tests")} arquivos conferidos`)
 
 local run = load("tests/spec/RulesSpec.luau")
 local passed, failures = run({
+	Fight = load("src/shared/Fight.luau"),
+	Today = load("src/shared/Today.luau"),
 	Config = load("src/shared/Config.luau"),
 	Monsters = load("src/shared/Monsters.luau"),
 	Rules = load("src/shared/Rules.luau"),

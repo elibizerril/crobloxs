@@ -35,6 +35,10 @@ PullScreen.onTap = function()
 	World.shake(0.12)
 end
 
+PullScreen.onHit = function(kind)
+	World.shake(if kind == "perfect" then 0.5 else 0.25)
+end
+
 local state: any = nil
 
 -- Lê o atributo direto: a tela de puxar pode receber o mesmo aviso só depois daqui.
@@ -51,8 +55,14 @@ local function refreshHint()
 		local price = Rules.strengthCost(state.strength)
 		if next(state.album) == nil then
 			hint = Ui.text("hint.go")
+		elseif state.goldenPulls > 0 then
+			hint = Ui.text("hint.golden")
+		elseif Hud.hasGift(state) then
+			hint = Ui.text("hint.gift")
 		elseif state.strength < 5 and price and state.coins >= price then
 			hint = Ui.text("hint.upgrade")
+		elseif state.pet == "" and #state.monsters > 0 then
+			hint = Ui.text("hint.pet")
 		end
 	elseif next(state.album) == nil then
 		Hud.toast("hint.tap", {})

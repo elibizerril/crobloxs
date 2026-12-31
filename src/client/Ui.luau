@@ -154,6 +154,8 @@ local SOUNDS: { [string]: { id: string, speed: number, volume: number } } = {
 	coin = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 1.5, volume = 0.35 },
 	win = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 1, volume = 0.6 },
 	lose = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 0.55, volume = 0.4 },
+	warn = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 0.8, volume = 0.45 },
+	strike = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 2, volume = 0.6 },
 	giant = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 0.25, volume = 1 },
 }
 local soundObjects: { [string]: Sound } = {}

@@ -5,14 +5,17 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Fight = require(ReplicatedStorage.Shared.Fight)
 local MonsterBuilder = require(ReplicatedStorage.Shared.MonsterBuilder)
 local Monsters = require(ReplicatedStorage.Shared.Monsters)
 local Rules = require(ReplicatedStorage.Shared.Rules)
+local Daily = require(script.Parent.Daily)
 local Data = require(script.Parent.Data)
 local Giant = require(script.Parent.Giant)
 local Map = require(script.Parent.Map)
 local Net = require(script.Parent.Net)
 local Pens = require(script.Parent.Pens)
+local Pets = require(script.Parent.Pets)
 local Shop = require(script.Parent.Shop)
 
 local TICK = 0.1
@@ -27,6 +30,7 @@ type Pull = {
 	best: number, -- o mais alto que chegou, de 0 a 1
 	force: number, -- força acumulada desde o último passo
 	deadline: number,
+	fight: Fight.Fight,
 	model: Model,
 }
 
@@ -133,11 +137,15 @@ local function begin(player: Player, index: number)
 		best = 0,
 		force = 0,
 		deadline = workspace:GetServerTimeNow() + Config.PullTimeLimit,
+		fight = Fight.new(os.clock(), monster.tier, Pets.bonus(player, "calma"), function()
+			return random:NextNumber()
+		end),
 		model = model,
 	}
 	pulls[index] = pull
 	local rope = Map.rope(index)
 	rope:SetAttribute("Progresso", 0)
+	rope:SetAttribute("Fase", "calm")
 	rope:SetAttribute("Peso", monster.weight)
 	rope:SetAttribute("Fim", pull.deadline)
 	rope:SetAttribute("Dono", player.UserId)
@@ -146,12 +154,18 @@ end
 
 local function rewardCatch(pull: Pull, index: number)
 	local monster = pull.monster
+	local profile = Data.get(pull.owner)
+	if profile and profile.goldenPulls > 0 and monster.id ~= Config.GiantId then
+		profile.goldenPulls -= 1
+		monster = Monsters.ById[`{monster.id}+`]
+	end
 	local name = `name.{monster.id}`
 	local reward = Rules.catchReward(monster)
+	local bonus = Pets.bonus(pull.owner, "moedas")
 
-	Data.addCoins(pull.owner, reward)
+	Data.addCoins(pull.owner, math.floor(reward * (1 + bonus)))
 	local sold = Pens.add(pull.owner, monster.id)
-	Net.notice(pull.owner, "notice.caught", name, Rules.format(reward))
+	Net.notice(pull.owner, "notice.caught", name, Rules.format(math.floor(reward * (1 + bonus))))
 	if sold then
 		local price = Rules.sellPrice(Monsters.ById[sold])
 		Data.addCoins(pull.owner, price)
@@ -163,8 +177,16 @@ local function rewardCatch(pull: Pull, index: number)
 		if player ~= pull.owner and pull.helped[player] then
 			Data.addCoins(player, share)
 			Net.notice(player, "notice.helped", name, Rules.format(share))
+			Daily.count(player, "catch")
 		end
 	end
+	if profile and profile.pet ~= "" then
+		Daily.count(pull.owner, "pet")
+	end
+	if monster.tier >= 2 then
+		Daily.count(pull.owner, "uncommon")
+	end
+	Daily.count(pull.owner, "catch")
 
 	Net.Reveal:FireAllClients(monster.id, index)
 	if monster.rarity == "epico" or monster.rarity == "colosso" then
@@ -272,8 +294,21 @@ function Ropes.start()
 		local index = ropeOf[player]
 		local pull = index and pulls[index]
 		if pull and allowTap(player) then
-			pull.force += Shop.strength(player)
-			pull.helped[player] = true
+			local hit, worth = Fight.tap(pull.fight, player, os.clock(), Pets.bonus(player, "mira"))
+			pull.force += Rules.tapForce(pull.monster, Shop.strength(player), worth)
+			if hit == "perfect" then
+				Net.Hit:FireClient(player, "perfect", pull.fight.combo[player])
+				Daily.count(player, "strike")
+			elseif hit == "slip" then
+				Net.Hit:FireClient(player, "slip", 0)
+				-- Ajudante que escorrega perde só a própria sequência: ninguém estraga a puxada do outro.
+				if player == pull.owner then
+					pull.work = math.max(0, pull.work - pull.monster.weight * Config.SlipShare)
+				end
+			end
+			if hit == "pull" or hit == "perfect" then
+				pull.helped[player] = true
+			end
 		end
 	end)
 
@@ -281,7 +316,12 @@ function Ropes.start()
 		while true do
 			local dt = task.wait(TICK)
 			for index, pull in table.clone(pulls) do
-				pull.work = Rules.advancePull(pull.work, pull.monster.weight, pull.force, dt)
+				if Fight.step(pull.fight, os.clock()) then
+					Map.rope(index):SetAttribute("Fase", pull.fight.phase)
+				end
+				-- Enquanto ele se debate, quem segura firme não perde terreno.
+				local drainTime = if pull.fight.phase == "fight" then 0 else dt
+				pull.work = Rules.advancePull(pull.work, pull.monster.weight, pull.force, drainTime)
 				pull.force = 0
 				local progress = pull.work / pull.monster.weight
 				pull.best = math.max(pull.best, progress)

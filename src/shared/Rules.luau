@@ -93,19 +93,73 @@ function Rules.income(ids: { string }): number
 	return total
 end
 
+--- Bônus de toda a renda por tipos descobertos: 0.1 = +10%.
+function Rules.albumBonus(album: { [string]: boolean }): number
+	local total = 0
+	for id in album do
+		local monster = Monsters.ById[id]
+		if monster then
+			total += if monster.gold then Config.AlbumGoldBonus else Config.AlbumBonus
+		end
+	end
+	return total
+end
+
+--- Tamanho do poder de um mascote: 0.1 = 10%.
+function Rules.petPower(monster: Monsters.Monster): number
+	return Config.PetPower[monster.tier] * (if monster.gold then Config.PetGoldMultiplier else 1)
+end
+
+--- Bônus que o mascote `petId` dá em `power`; 0 se o poder dele é outro.
+function Rules.petBonus(petId: string?, power: Monsters.Power): number
+	local monster = petId and Monsters.ById[petId]
+	return if monster and monster.power == power then Rules.petPower(monster) else 0
+end
+
+--- Junta três iguais em um dourado. Muda a lista; devolve o id do dourado, ou nil se não dá.
+function Rules.fuse(ids: { string }, id: string): string?
+	local monster = Monsters.ById[id]
+	if not monster or monster.gold then
+		return nil
+	end
+	local slots = {}
+	for slot, other in ids do
+		if other == id and #slots < Config.FuseCount then
+			table.insert(slots, slot)
+		end
+	end
+	if #slots < Config.FuseCount then
+		return nil
+	end
+	for index = #slots, 2, -1 do
+		table.remove(ids, slots[index])
+	end
+	local golden = `{id}+`
+	ids[slots[1]] = golden
+	return golden
+end
+
 --- Põe um monstro na lista. Sem vaga, tira o de menor renda (pode ser o novo) e devolve o id dele.
-function Rules.addToPen(ids: { string }, id: string, capacity: number): string?
+--- `keep` é o mascote: um desse tipo nunca é vendido sozinho.
+function Rules.addToPen(ids: { string }, id: string, capacity: number, keep: string?): string?
 	table.insert(ids, id)
 	if #ids <= capacity then
 		return nil
 	end
-	local worst = #ids
+	local kept = keep and table.find(ids, keep)
+	local worst = if kept == #ids then 1 else #ids
 	for index, other in ids do
-		if Monsters.ById[other].income < Monsters.ById[ids[worst]].income then
+		if index ~= kept and Monsters.ById[other].income < Monsters.ById[ids[worst]].income then
 			worst = index
 		end
 	end
 	return table.remove(ids, worst)
+end
+
+--- Quanto um toque sobe. `worth` vem da luta (golpe certo vale muitos).
+function Rules.tapForce(monster: Monsters.Monster, strength: number, worth: number): number
+	local limit = monster.weight * Config.MaxTapShare / (1 + Config.TapShareTierLoss * (monster.tier - 1))
+	return math.min(strength, limit) * worth
 end
 
 --- Avança a puxada. `work` é o quanto já subiu (0 até o peso do monstro).

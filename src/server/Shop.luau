@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Rules = require(ReplicatedStorage.Shared.Rules)
 local Data = require(script.Parent.Data)
 local Net = require(script.Parent.Net)
+local Pets = require(script.Parent.Pets)
 local Profile = require(script.Parent.Profile)
 
 local RECEIPT_WAIT = 20 -- segundos esperando os dados de quem acabou de entrar
@@ -31,7 +32,8 @@ end
 --- Força de um puxão deste jogador agora.
 function Shop.strength(player: Player): number
 	local profile = Data.get(player)
-	return Rules.strength(if profile then profile.strength else 1, player:GetAttribute("PasseForca") == true, boosted())
+	local base = Rules.strength(if profile then profile.strength else 1, player:GetAttribute("PasseForca") == true, boosted())
+	return base * (1 + Pets.bonus(player, "forca"))
 end
 
 local function giveBoost(player: Player)

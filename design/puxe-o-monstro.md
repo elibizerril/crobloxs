@@ -7,11 +7,21 @@ Os números ficam em `src/shared/Config.luau` e `src/shared/Monsters.luau`. Este
 Um buraco no centro do mapa, 6 cordas em volta e 8 cercados (um por jogador, 8 por servidor).
 
 1. O jogador pega uma corda (`ProximityPrompt`). O servidor sorteia o monstro e não revela qual é.
-2. Tocar em PUXAR soma a força do jogador. O monstro puxa de volta conforme o peso. Há 20 s de limite.
+2. Tocar em PUXAR soma a força do jogador. O monstro puxa de volta conforme o peso. Há 24 s de limite.
 3. Outros jogadores podem ajudar na mesma corda (até 4). Quem pegou a corda fica com o monstro; cada ajudante recebe metade do prêmio em moedas.
    Se o tempo acabar, quem puxou ganha um consolo que cresce com a altura a que o monstro chegou. Se o dono soltar a corda, ninguém ganha.
 4. O monstro vai para o cercado do dono e rende moedas por segundo. Cercado cheio: o jogo vende sozinho o de menor renda, contando o novo.
 5. Moedas compram força e vagas. Fora do jogo, os monstros rendem 25% por até 2 horas.
+
+## O que segura o jogador
+
+Acrescentado depois de Eli jogar a primeira versão e achar pouco interativa.
+
+- **Luta na puxada** (`Fight.luau`): o monstro fica calmo, avisa, se debate e cansa. Puxar enquanto ele se debate faz o dono perder 8% do peso. O primeiro toque quando ele cansa é um golpe certo e vale 7 toques; golpes seguidos aumentam os puxões. Quem segura o botão puxa mais devagar, sem errar nem acertar golpes. Um toque nunca sobe mais que uma parte do peso, para nenhum monstro sair na hora.
+- **Mascote** (`Pets.luau`): um monstro do cercado anda com o jogador e dá um poder: força, prêmio, velocidade, luta mais curta ou golpe mais forte. Ele continua rendendo e nunca é vendido sozinho. Nenhum poder muda o sorteio.
+- **Fusão**: 3 iguais viram 1 dourado, que rende 5 vezes mais.
+- **Álbum com efeito**: cada tipo descoberto aumenta toda a renda em 2%, e cada dourado em 3%.
+- **Hoje** (`Today.luau`, `Daily.luau`): presente diário com sequência de 7 dias e 3 missões por dia, iguais para todos. Os dias 3 e 7 e as 3 missões completas dão um puxão dourado. Nada disso é sorteado nem vendido.
 
 ## Colosso
 
