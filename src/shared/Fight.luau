@@ -10,6 +10,7 @@ export type Fight = {
 	started: number,
 	ends: number,
 	fightSeconds: number,
+	fought: boolean, -- já se debateu ao menos uma vez
 	random: () -> number,
 	slipped: { [any]: number }, -- quem escorregou nesta rodada, e quando
 	struck: { [any]: boolean },
@@ -38,6 +39,7 @@ function Fight.new(now: number, tier: number, calm: number, random: () -> number
 		started = now,
 		ends = now,
 		fightSeconds = (Config.FightSeconds + Config.FightSecondsPerTier * tier) * (1 - calm),
+		fought = false,
 		random = random,
 		slipped = {},
 		struck = {},
@@ -58,8 +60,22 @@ function Fight.step(fight: Fight, now: number): boolean
 	if fight.phase == "fight" then
 		fight.slipped = {}
 		fight.struck = {}
+	elseif fight.phase == "strike" then
+		fight.fought = true
 	end
 	return true
+end
+
+--- Até onde a puxada pode subir agora, de 0 a 1. Ninguém sai do buraco sem se debater uma vez.
+function Fight.ceiling(fight: Fight): number
+	return if fight.fought then 1 else Config.FirstFightShare
+end
+
+--- O monstro chegou ao teto antes de lutar: para de descansar e já avisa que vai se debater.
+function Fight.provoke(fight: Fight, now: number)
+	if fight.phase == "calm" and not fight.fought then
+		fight.ends = now
+	end
 end
 
 --- Um toque de `who`. Devolve o que aconteceu e por quantos toques vale.

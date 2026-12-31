@@ -321,7 +321,11 @@ function Ropes.start()
 				end
 				-- Enquanto ele se debate, quem segura firme não perde terreno.
 				local drainTime = if pull.fight.phase == "fight" then 0 else dt
-				pull.work = Rules.advancePull(pull.work, pull.monster.weight, pull.force, drainTime)
+				local ceiling = Fight.ceiling(pull.fight)
+				pull.work = Rules.advancePull(pull.work, pull.monster.weight, pull.force, drainTime, ceiling)
+				if pull.work >= pull.monster.weight * ceiling then
+					Fight.provoke(pull.fight, os.clock())
+				end
 				pull.force = 0
 				local progress = pull.work / pull.monster.weight
 				pull.best = math.max(pull.best, progress)

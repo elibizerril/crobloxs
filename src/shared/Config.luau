@@ -28,6 +28,7 @@ return table.freeze({
 
 	-- Luta: o monstro avisa, se debate e cansa. Puxar enquanto ele se debate perde terreno;
 	-- o primeiro toque quando ele cansa vale por muitos.
+	FirstFightShare = 0.75, -- antes da primeira luta, a puxada para aqui: nem o mais forte pula a luta
 	CalmMin = 1.6,
 	CalmMax = 2.6,
 	WarnSeconds = 0.7,

@@ -71,7 +71,7 @@ return function(m: any): (number, { string })
 
 	-- Segundos para puxar um monstro, com a luta de verdade; nil se escapar.
 	-- "segura": botão apertado. "atento": toca, para e acerta o golpe. "afobado": toca sem parar.
-	local function pullTime(monster: any, strength: number, style: string): number?
+	local function pullTime(monster: any, strength: number, style: string): (number?, boolean)
 		local STEP = 0.05
 		local rate = if style == "segura" then Config.HoldTapsPerSecond else 6
 		local fight = Fight.new(0, monster.tier, 0, function()
@@ -97,12 +97,16 @@ return function(m: any): (number, { string })
 					work = math.max(0, work - monster.weight * Config.SlipShare)
 				end
 			end
-			work = Rules.advancePull(work, monster.weight, force, if fight.phase == "fight" then 0 else STEP)
+			local ceiling = Fight.ceiling(fight)
+			work = Rules.advancePull(work, monster.weight, force, if fight.phase == "fight" then 0 else STEP, ceiling)
+			if work >= monster.weight * ceiling then
+				Fight.provoke(fight, clock)
+			end
 			if work >= monster.weight then
-				return clock
+				return clock, fight.fought
 			end
 		end
-		return nil
+		return nil, fight.fought
 	end
 	for _, monster in Monsters.List do
 		if monster.rarity == "comum" then
@@ -121,11 +125,24 @@ return function(m: any): (number, { string })
 
 	local strongest = Rules.strength(Config.MaxStrengthLevel, true, true)
 	for _, monster in Monsters.List do
-		local time = pullTime(monster, strongest, "atento")
+		local time, fought = pullTime(monster, strongest, "atento")
+		check(`{monster.id} se debate antes de sair, até com força máxima`, fought)
 		check(`{monster.id} ainda dá luta com força máxima`, time ~= nil and time > 1.4 and time < 12, time)
 	end
 
 	-- Luta
+	local eager = Fight.new(0, 1, 0, function()
+		return 0.5
+	end)
+	equal("antes da primeira luta há um teto", Fight.ceiling(eager), Config.FirstFightShare)
+	Fight.provoke(eager, 0.5)
+	check("chegar ao teto chama o aviso na hora", Fight.step(eager, 0.5) and eager.phase == "warn")
+	local warnEnds = eager.ends
+	Fight.provoke(eager, 0.6)
+	equal("provocar de novo não encurta o aviso", eager.ends, warnEnds)
+	Fight.step(eager, eager.ends)
+	Fight.step(eager, eager.ends)
+	equal("depois da luta, o caminho abre", Fight.ceiling(eager), 1)
 	local fight = Fight.new(0, 1, 0, function()
 		return 0
 	end)

@@ -162,9 +162,9 @@ function Rules.tapForce(monster: Monsters.Monster, strength: number, worth: numb
 	return math.min(strength, limit) * worth
 end
 
---- Avança a puxada. `work` é o quanto já subiu (0 até o peso do monstro).
-function Rules.advancePull(work: number, weight: number, force: number, dt: number): number
-	return math.clamp(work + force - weight * Config.DrainPerWeight * dt, 0, weight)
+--- Avança a puxada. `work` é o quanto já subiu (0 até o peso do monstro); `ceiling`, até que parte dele pode ir.
+function Rules.advancePull(work: number, weight: number, force: number, dt: number, ceiling: number?): number
+	return math.clamp(work + force - weight * Config.DrainPerWeight * dt, 0, weight * (ceiling or 1))
 end
 
 function Rules.offlineCoins(income: number, seconds: number): number

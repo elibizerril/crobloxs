@@ -17,7 +17,7 @@ Um buraco no centro do mapa, 6 cordas em volta e 8 cercados (um por jogador, 8 p
 
 Acrescentado depois de Eli jogar a primeira versão e achar pouco interativa.
 
-- **Luta na puxada** (`Fight.luau`): o monstro fica calmo, avisa, se debate e cansa. Puxar enquanto ele se debate faz o dono perder 8% do peso. O primeiro toque quando ele cansa é um golpe certo e vale 7 toques; golpes seguidos aumentam os puxões. Quem segura o botão puxa mais devagar, sem errar nem acertar golpes. Um toque nunca sobe mais que uma parte do peso, para nenhum monstro sair na hora.
+- **Luta na puxada** (`Fight.luau`): o monstro fica calmo, avisa, se debate e cansa. Puxar enquanto ele se debate faz o dono perder 8% do peso. O primeiro toque quando ele cansa é um golpe certo e vale 7 toques; golpes seguidos aumentam os puxões. Quem segura o botão puxa mais devagar, sem errar nem acertar golpes. Um toque nunca sobe mais que uma parte do peso, para nenhum monstro sair na hora. Antes da primeira luta a puxada para em 75%, e chegar lá já faz o monstro se debater: todo monstro luta ao menos uma vez, até com força máxima.
 - **Mascote** (`Pets.luau`): um monstro do cercado anda com o jogador e dá um poder: força, prêmio, velocidade, luta mais curta ou golpe mais forte. Ele continua rendendo e nunca é vendido sozinho. Nenhum poder muda o sorteio.
 - **Fusão**: 3 iguais viram 1 dourado, que rende 5 vezes mais.
 - **Álbum com efeito**: cada tipo descoberto aumenta toda a renda em 2%, e cada dourado em 3%.
@@ -47,4 +47,4 @@ Não se vende sorte nem moedas. O sorteio (`Rules.pick`) não recebe força nem 
 ## Situação
 
 Escritos: regras, servidor, telas, mapa e testes das regras (`tests/`). Os testes das regras passam no Lune.
-Ainda não foi jogado no Roblox Studio. Passos em `docs/COMO-TESTAR.md`.
+Jogado no Roblox Studio em 2026-12-31; o que foi e o que não foi testado está em `production/qa/evidence/`. Passos em `docs/COMO-TESTAR.md`.
